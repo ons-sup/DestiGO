@@ -1,12 +1,44 @@
 @if (notFound()) {
   <section class="exp-detail exp-detail--missing">
-    <a class="exp-back" routerLink="/spain/experiences">← Back to experiences</a>
+    <nav class="exp-breadcrumb" aria-label="Breadcrumb">
+      <a [routerLink]="['/spain/experiences']">Experiences</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">Not found</span>
+    </nav>
     <h1>Experience not found</h1>
     <p>This Spain experience is not available.</p>
+    <a class="exp-plan" [routerLink]="['/spain/experiences']">Browse all experiences →</a>
   </section>
 } @else {
   <article class="exp-detail">
+    <nav class="exp-breadcrumb" aria-label="Breadcrumb">
+      <a [routerLink]="['/spain/experiences']">Experiences</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{{ experience()?.title ?? detail()?.title }}</span>
+    </nav>
+
     <a class="exp-back" routerLink="/spain/experiences">← Back to experiences</a>
+    <button
+      class="exp-share"
+      (click)="share()"
+      [attr.aria-label]="'Share ' + (experience()?.title ?? detail()?.title)"
+      [title]="'Share ' + (experience()?.title ?? detail()?.title)"
+    >
+      <span class="exp-share-icon">↗</span>
+      <span class="exp-share-label">Share</span>
+    </button>
+
+    @if (shareCopied()) {
+      <div class="share-copied">
+        <span class="share-copied-icon">✓</span>
+        <span class="share-copied-text">Link copied!</span>
+      </div>
+    }
+    @if (shareError()) {
+      <div class="share-error">
+        {{ shareError() }}
+      </div>
+    }
 
     @if (experience(); as exp) {
       <header class="exp-hero">
@@ -16,6 +48,7 @@
           [alt]="exp.title"
           [title]="exp.title"
           loading="eager"
+          fetchpriority="high"
         />
         <div class="exp-hero__overlay"></div>
         <div class="exp-hero__content">
@@ -29,7 +62,7 @@
         <h2 id="where-heading">Where to try</h2>
         <p class="exp-lead-text">
           Explore {{ exp.relatedDestination }} in Spain.
-          <a [routerLink]="['/spain/destinations']">Browse destinations →</a>
+          <a [routerLink]="['/spain/destinations', exp.relatedDestination.toLowerCase().replace(' ', '-')]">{{ exp.relatedDestination }}</a>
         </p>
       </section>
 
@@ -39,6 +72,37 @@
           >See the full {{ labelFor(exp.category) }} guide →</a
         >
       </section>
+
+      @if (relatedExperiences().length) {
+        <section class="exp-section" aria-labelledby="related-heading">
+          <h2 id="related-heading">Similar experiences</h2>
+          <div class="exp-related">
+            @for (exp of relatedExperiences(); track exp.id) {
+              <article class="exp-related-card">
+                <app-spain-safe-image
+                  class="exp-related-card__image"
+                  [src]="exp.imageUrl"
+                  [alt]="exp.title"
+                  loading="lazy"
+                />
+                <span class="exp-related-card__badge">{{ labelFor(exp.category) }}</span>
+                <div class="exp-related-card__body">
+                  <h3>{{ exp.title }}</h3>
+                  <p>{{ exp.description }}</p>
+                  <a class="exp-related-card__link" [routerLink]="['/spain/experiences', exp.id]">
+                    Explore →
+                  </a>
+                </div>
+              </article>
+            }
+          </div>
+        </section>
+      }
+
+      <a class="exp-plan" [routerLink]="['/spain/plan-your-trip']">
+        Add to your trip plan
+        <span aria-hidden="true">→</span>
+      </a>
     }
 
     @if (detail(); as det) {
@@ -49,6 +113,7 @@
           [alt]="det.title"
           [title]="det.title"
           loading="eager"
+          fetchpriority="high"
         />
         <div class="exp-hero__overlay"></div>
         <div class="exp-hero__content">
@@ -108,6 +173,11 @@
           }
         </ul>
       </section>
+
+      <a class="exp-plan" [routerLink]="['/spain/plan-your-trip']">
+        Add to your trip plan
+        <span aria-hidden="true">→</span>
+      </a>
     }
   </article>
 }

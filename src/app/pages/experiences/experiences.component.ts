@@ -45,6 +45,6 @@ export class ExperiencesComponent {
   }
 
   heroImage(): string {
-    return this.countryService.currentCountry() === 'spain' ? '/images/spain/hero.jpg' : '/assets/images/amalfi.jpg';
+    return this.countryService.currentCountry() === 'spain' ? '/images/spain/hero.webp' : '/assets/images/amalfi.jpg';
   }
 }

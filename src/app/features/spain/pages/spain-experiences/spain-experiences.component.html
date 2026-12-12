@@ -1,4 +1,4 @@
-<section class="tr-exp">
+<section class="es-exp">
   <app-spain-page-hero
     eyebrow="EXPERIENCES IN SPAIN"
     title="Live the "
@@ -7,49 +7,165 @@
     [image]="heroImage"
   />
 
-  <div class="tr-body">
-    <div
-      class="tr-filters reveal-item"
-      style="--item-delay: 80ms"
-      role="group"
-      aria-label="Filter experiences by category"
-    >
-      @for (cat of categories; track cat.value) {
-        <button
-          type="button"
-          class="tr-filter"
-          [class.active]="selected() === cat.value"
-          (click)="selectCategory(cat.value)"
-        >
-          {{ cat.label }}
-        </button>
-      }
-    </div>
-
-    <div class="tr-grid">
-      @for (exp of filtered(); track exp.id + '-' + animKey(); let i = $index) {
-        <article class="tr-card" [style.--i]="i">
-          <div class="tr-card__img-wrap">
+  <div class="es-body">
+    <section class="es-featured" appRevealOnScroll>
+      <div class="es-featured__content">
+        <p class="es-eyebrow">Featured experiences</p>
+        <h2>Start your journey</h2>
+        <p>
+          From flamenco to Gaudí, from tapas to hot air balloons — discover the experiences that make Spain unforgettable.
+        </p>
+        <a class="es-featured__cta" routerLink="/spain/experiences">View all experiences →</a>
+      </div>
+      <div class="es-featured__grid">
+        @for (exp of featuredExperiences; track exp.id; let i = $index) {
+          <article class="es-featured-card reveal-item" [style.--i]="i">
             <app-spain-safe-image
+              class="es-featured-card__image"
               [src]="exp.imageUrl"
               [alt]="exp.title"
-              [title]="exp.title"
               loading="lazy"
             />
-            <span class="tr-card__cat">{{ labelFor(exp.category) }}</span>
-          </div>
-          <div class="tr-card__body">
-            <p class="tr-card__loc">{{ exp.relatedDestination }}</p>
-            <h2>
-              <a [routerLink]="['/spain/experiences', exp.id]">{{ exp.title }}</a>
-            </h2>
-            <p class="tr-card__desc">{{ exp.description }}</p>
-            <a class="tr-card__cta" [routerLink]="['/spain/experiences', exp.id]"
-              >View experience →</a
+            <span class="es-featured-card__badge">{{ labelFor(exp.category) }}</span>
+            <div class="es-featured-card__body">
+              <h3>{{ exp.title }}</h3>
+              <p>{{ exp.description }}</p>
+              <span class="es-featured-card__destination">{{ exp.relatedDestination }}</span>
+            </div>
+          </article>
+        }
+      </div>
+    </section>
+
+    <div class="es-filters-section" appRevealOnScroll>
+      <div class="es-filters-header">
+        <div class="es-count">
+          <output class="es-count-number" aria-live="polite">
+            {{ filteredExperiences().length }}
+          </output>
+          <span class="es-count-label">
+            experience{{ filteredExperiences().length !== 1 ? 's' : '' }}
+          </span>
+        </div>
+
+        <div class="es-filters" role="group" aria-label="Filter and sort experiences">
+          <div class="es-filter-group">
+            <button
+              type="button"
+              class="es-filter"
+              [class.active]="selectedCategory() === 'all'"
+              [attr.aria-pressed]="selectedCategory() === 'all'"
+              (click)="selectCategory('all')"
             >
+              All categories
+            </button>
+            @for (cat of categories; track cat.value) {
+              <button
+                type="button"
+                class="es-filter"
+                [class.active]="selectedCategory() === cat.value"
+                [attr.aria-pressed]="selectedCategory() === cat.value"
+                (click)="selectCategory(cat.value)"
+              >
+                {{ cat.label }}
+              </button>
+            }
           </div>
-        </article>
-      }
+
+          <div class="es-filter-group">
+            <label class="es-sort-label" for="sort-select">Sort by</label>
+            <select
+              id="sort-select"
+              class="es-sort"
+              [value]="sortOption()"
+              (change)="setSort($any($event.target).value)"
+            >
+              @for (option of sortOptions; track option.value) {
+                <option [value]="option.value">{{ option.label }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="es-filter-group es-search-group">
+            <label class="es-search-label" for="search-input">Search</label>
+            <input
+              id="search-input"
+              class="es-search"
+              type="text"
+              placeholder="Search experiences…"
+              [value]="searchQuery()"
+              (input)="setSearch($any($event.target).value)"
+              aria-label="Search experiences by name, category, or destination"
+            />
+            @if (searchQuery()) {
+              <button
+                type="button"
+                class="es-search-clear"
+                (click)="setSearch('')"
+                aria-label="Clear search"
+              >
+                ×
+              </button>
+            }
+          </div>
+
+          @if (selectedCategory() !== 'all' || searchQuery() || sortOption() !== 'name') {
+            <button
+              type="button"
+              class="es-reset"
+              (click)="resetFilters()"
+              aria-label="Reset all filters"
+            >
+              Reset filters
+            </button>
+          }
+        </div>
+      </div>
     </div>
+
+    @if (filteredExperiences().length === 0) {
+      <div class="es-empty" appRevealOnScroll>
+        <p class="es-empty-icon">🔍</p>
+        <h2>No experiences found</h2>
+        <p>
+          Try adjusting your search or filters to discover more Spanish experiences.
+        </p>
+        <button type="button" class="es-reset" (click)="resetFilters()">
+          Clear all filters
+        </button>
+      </div>
+    } @else {
+      <div class="es-grid" appRevealOnScroll>
+        @for (
+          exp of filteredExperiences();
+          track exp.id + '-' + animKey();
+          let i = $index
+        ) {
+          <article class="es-card reveal-item" [style.--i]="i">
+            <div class="es-card__img-wrap">
+              <app-spain-safe-image
+                class="es-card__image"
+                [src]="exp.imageUrl"
+                [alt]="exp.title"
+                loading="lazy"
+              />
+              <span class="es-card__badge">{{ labelFor(exp.category) }}</span>
+            </div>
+            <div class="es-card__body">
+              <p class="es-card__destination">{{ exp.relatedDestination }}</p>
+              <h2>
+                <a class="es-card__title-link" [routerLink]="['/spain/experiences', exp.id]">
+                  {{ exp.title }}
+                </a>
+              </h2>
+              <p class="es-card__desc">{{ exp.description }}</p>
+              <a class="es-card__cta" [routerLink]="['/spain/experiences', exp.id]">
+                Explore experience →
+              </a>
+            </div>
+          </article>
+        }
+      </div>
+    }
   </div>
 </section>

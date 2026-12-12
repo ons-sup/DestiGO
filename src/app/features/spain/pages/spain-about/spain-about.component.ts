@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { SPAIN_DATA } from '../../data/spain.data';
 import { PageHeroComponent } from '../../components/page-hero/page-hero.component';
 import { SafeImageComponent } from '../../components/safe-image/safe-image.component';
@@ -7,7 +8,7 @@ import { RevealOnScrollDirective } from '../../../../shared/directives/reveal-on
 @Component({
   selector: 'app-spain-about',
   standalone: true,
-  imports: [PageHeroComponent, SafeImageComponent, RevealOnScrollDirective],
+  imports: [RouterLink, PageHeroComponent, SafeImageComponent, RevealOnScrollDirective],
   templateUrl: './spain-about.component.html',
   styleUrl: './spain-about.component.css',
 })

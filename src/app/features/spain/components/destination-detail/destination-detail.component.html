@@ -1,5 +1,13 @@
 @if (destination(); as dest) {
   <article class="detail">
+    <nav class="detail__breadcrumb" aria-label="Breadcrumb">
+      <a [routerLink]="['/spain']">Spain</a>
+      <span aria-hidden="true">/</span>
+      <a [routerLink]="['/spain/destinations']">Destinations</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{{ dest.name }}</span>
+    </nav>
+
     <header class="detail__header">
       <div class="detail__media">
         <app-spain-safe-image
@@ -7,23 +15,86 @@
           [src]="dest.heroImage"
           [alt]="dest.name"
           [title]="dest.name"
-          loading="lazy"
+          loading="eager"
+          fetchpriority="high"
         />
-        <span class="detail__badge">{{ dest.name }}</span>
+        <span class="detail__badge">{{ destinationData()?.region }}</span>
       </div>
       <div class="detail__meta">
         <a class="detail__back" routerLink="/spain/destinations">← Back to destinations</a>
         <h1 class="detail__title">{{ dest.name }}</h1>
         <p class="detail__tagline">{{ dest.tagline }}</p>
+        <p class="detail__summary">{{ destinationData()?.description }}</p>
         <div class="detail__actions">
           <app-favorite-button
             [destinationId]="dest.id"
             [ariaLabel]="'Add ' + dest.name + ' to favorites'"
             size="large"
           />
+          <button
+            class="detail__share"
+            (click)="share()"
+            [attr.aria-label]="'Share ' + dest.name"
+            [title]="'Share ' + dest.name"
+          >
+            <span class="detail__share-icon">↗</span>
+            <span class="detail__share-label">Share</span>
+          </button>
         </div>
+        <dl class="detail__facts">
+          <div>
+            <dt>Duration</dt>
+            <dd>{{ destinationData()?.duration }}</dd>
+          </div>
+          <div>
+            <dt>Best time to visit</dt>
+            <dd>{{ dest.goodToKnow.bestTimeToVisit }}</dd>
+          </div>
+        </dl>
+        <a class="detail__plan" [routerLink]="['/spain/plan-your-trip']">
+          Add to your trip plan
+          <span aria-hidden="true">→</span>
+        </a>
       </div>
     </header>
+
+    @if (shareCopied()) {
+      <div class="share-copied">
+        <span class="share-copied-icon">✓</span>
+        <span class="share-copied-text">Link copied!</span>
+      </div>
+    }
+    @if (shareError()) {
+      <div class="share-error">
+        {{ shareError() }}
+      </div>
+    }
+
+    @if (relatedExperiences().length) {
+      <section class="detail__section" aria-labelledby="experiences-title">
+        <h2 id="experiences-title">Experiences in {{ dest.name }}</h2>
+        <div class="detail__experiences">
+          @for (exp of relatedExperiences(); track exp.id) {
+            <article class="detail__experience">
+              <app-spain-safe-image
+                class="detail__experience-image"
+                [src]="exp.imageUrl"
+                [alt]="exp.title"
+                loading="lazy"
+              />
+              <div class="detail__experience-body">
+                <span class="detail__experience-category">{{ categoryLabel(exp.category) }}</span>
+                <h3>{{ exp.title }}</h3>
+                <p>{{ exp.description }}</p>
+                <a class="detail__experience-link" [routerLink]="['/spain/experiences', exp.id]">
+                  Explore experience →
+                </a>
+              </div>
+            </article>
+          }
+        </div>
+      </section>
+    }
 
     <section class="detail__body" aria-labelledby="about-heading">
       <h2 id="about-heading">About</h2>
@@ -130,8 +201,13 @@
   </article>
 } @else {
   <section class="detail detail--missing">
-    <a class="detail__back" routerLink="/spain/destinations">← Back to destinations</a>
+    <nav class="detail__breadcrumb" aria-label="Breadcrumb">
+      <a [routerLink]="['/spain/destinations']">Destinations</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">Not found</span>
+    </nav>
     <h1 class="detail__title">Destination not found</h1>
     <p class="detail__tagline">This Spain destination is not available.</p>
+    <a class="detail__plan" [routerLink]="['/spain/destinations']">Browse all destinations →</a>
   </section>
 }

@@ -34,7 +34,7 @@ export class HomeComponent {
   }
 
   getHeroImage() {
-    return this.countryService.currentCountry() === 'spain' ? '/images/spain/spain.jpg' : (this.countryService.getCurrentCountry().heroImage || '');
+    return this.countryService.currentCountry() === 'spain' ? '/images/spain/spain.webp' : (this.countryService.getCurrentCountry().heroImage || '');
   }
 
   countryName() {

@@ -10,17 +10,38 @@
   appRevealOnScroll
 ></app-spain-intro>
 
+<section class="heritage" aria-labelledby="heritage-title" appRevealOnScroll>
+  <div class="heritage__inner">
+    <div class="heritage__heading">
+      <p class="eyebrow reveal-item" style="--item-delay:40ms">Spain by the numbers</p>
+      <h2 id="heritage-title" class="reveal-item" style="--item-delay:100ms">
+        Exceptional heritage
+      </h2>
+    </div>
+    <dl class="heritage__stats">
+      @for (stat of heritageStats; track stat.label; let i = $index) {
+        <div class="reveal-item" [style.--item-delay]="(140 + i * 60) + 'ms'">
+          <dt>{{ stat.label }}</dt>
+          <dd>{{ stat.value }}</dd>
+          <span>{{ stat.detail }}</span>
+        </div>
+      }
+    </dl>
+  </div>
+</section>
+
 <section class="destinations" id="destinations" appRevealOnScroll>
   <div class="destinations__header">
-    <h2 class="destinations__heading reveal-item" style="--item-delay: 40ms">
-      Featured destinations
+    <p class="eyebrow reveal-item" style="--item-delay:40ms">Featured destinations</p>
+    <h2 class="destinations__heading reveal-item" style="--item-delay:100ms">
+      Discover Spain
     </h2>
-    <p class="destinations__subtitle reveal-item" style="--item-delay: 120ms">
-      Start your journey in one of these remarkable regions.
+    <p class="destinations__subtitle reveal-item" style="--item-delay:160ms">
+      Art cities, Mediterranean coasts, perched villages, and sun-kissed islands.
     </p>
   </div>
   <div class="destinations__grid">
-    @for (destination of destinations; track destination.id; let i = $index) {
+    @for (destination of featuredDestinations; track destination.id; let i = $index) {
       <app-spain-destination-card
         [destination]="destination"
         appRevealOnScroll
@@ -28,29 +49,75 @@
       ></app-spain-destination-card>
     }
   </div>
+  <a class="section-link" routerLink="/spain/destinations">Explore all destinations <span aria-hidden="true">→</span></a>
 </section>
 
-<section class="experiences" appRevealOnScroll>
+<section class="experiences" aria-labelledby="experiences-title" appRevealOnScroll>
   <div class="experiences__wrapper">
     <div class="experiences__text">
-      <h2 class="experiences__heading reveal-item" style="--item-delay: 40ms">Places to visit</h2>
-      <p class="experiences__body reveal-item" style="--item-delay: 120ms">
-        From ancient palaces to sun-drenched coasts, Spain offers experiences that stay with you
-        long after you return home.
+      <p class="eyebrow reveal-item" style="--item-delay:40ms">Experience Spain</p>
+      <h2 id="experiences-title" class="experiences__heading reveal-item" style="--item-delay:100ms">
+        Unmissable experiences
+      </h2>
+      <p class="experiences__body reveal-item" style="--item-delay:160ms">
+        From gastronomy to art, through history and nature, Spain is lived through its vibrant traditions.
       </p>
       <ul class="experiences__list">
-        @for (place of placesToVisit; track place; let i = $index) {
-          <li class="reveal-item" [style.--item-delay]="180 + i * 60 + 'ms'">{{ place }}</li>
+        @for (experience of featuredExperiences; track experience.id; let i = $index) {
+          <li class="reveal-item" [style.--item-delay]="(220 + i * 60) + 'ms'"
+              [routerLink]="['/spain/experiences', experience.id]"
+              style="cursor: pointer;">
+            <span class="experiences__cat">{{ experience.category }}</span>
+            <strong>{{ experience.title }}</strong>
+            <span class="experiences__desc">{{ experience.description }}</span>
+          </li>
         }
       </ul>
+      <a class="section-link" routerLink="/spain/experiences">Explore all experiences <span aria-hidden="true">→</span></a>
     </div>
-    <figure class="experiences__figure reveal-media reveal-item" style="--item-delay: 160ms">
+    <figure class="experiences__figure reveal-item" style="--item-delay:180ms">
       <app-spain-safe-image
         class="experiences__image"
         [src]="experiencesImage"
-        alt="Spain landscape"
+        [alt]="destinations.find(d => d.id === 'barcelona')?.name || 'Spanish landscape'"
         loading="lazy"
       />
+      <figcaption>Barcelona · Gothic Quarter</figcaption>
     </figure>
+  </div>
+</section>
+
+<section class="culture" aria-labelledby="culture-title" appRevealOnScroll>
+  <div class="culture__inner">
+    <h2 id="culture-title" class="reveal-item" style="--item-delay:40ms">Culture & Traditions</h2>
+    <div class="culture__grid">
+      @for (note of cultureNotes; track note.id; let i = $index) {
+        <article class="culture__card reveal-item" [style.--item-delay]="(100 + i * 80) + 'ms'"
+                 [routerLink]="['/spain/destinations', cultureDestination(note.id)]"
+                 style="cursor: pointer;">
+          <app-spain-safe-image
+            class="culture__image"
+            [src]="note.image"
+            [alt]="note.title"
+            loading="lazy"
+          />
+          <div>
+            <h3>{{ note.title }}</h3>
+            <p>{{ note.body }}</p>
+          </div>
+        </article>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="cta" aria-labelledby="cta-title" appRevealOnScroll>
+  <div class="cta__inner reveal-item" style="--item-delay:80ms">
+    <div>
+      <p class="eyebrow">Plan Your Trip</p>
+      <h2 id="cta-title">Spain awaits you</h2>
+      <p>Choose your destinations, duration, and interests to generate your personalized itinerary.</p>
+    </div>
+    <a class="cta__button" routerLink="/spain/plan-your-trip">Plan Your Trip <span aria-hidden="true">→</span></a>
   </div>
 </section>

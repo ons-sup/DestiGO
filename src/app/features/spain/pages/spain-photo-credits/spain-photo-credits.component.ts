@@ -51,7 +51,7 @@ import { SPAIN_IMAGE_CREDITS } from '../../data/image-credits.data';
     table { width: 100%; border-collapse: collapse; font-size: .85rem; }
     th, td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
     th { background: #f9fafb; }
-    .tr-back { color: #b45309; text-decoration: none; font-weight: 600; }
+    .tr-back { color: #c41e3a; text-decoration: none; font-weight: 600; }
     .tr-back:hover { text-decoration: underline; }
   `,
 })

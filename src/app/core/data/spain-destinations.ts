@@ -7,7 +7,7 @@ export const SPAIN_DESTINATIONS: Destination[] = [
     name: 'Madrid',
     subtitle: 'Royal Capital',
     description: 'Walk through grand boulevards and world-class museums in Spain\u2019s lively capital.',
-    imageUrl: '/images/spain/Madrid.jpg',
+    imageUrl: '/images/spain/Madrid.webp',
     linkText: 'Discover Madrid →'
   },
   {
@@ -16,7 +16,7 @@ export const SPAIN_DESTINATIONS: Destination[] = [
     name: 'Barcelona',
     subtitle: 'Modernist by the Sea',
     description: 'Gaud\u00ed\u2019s fantastical architecture meets Mediterranean beaches.',
-    imageUrl: '/images/spain/Barcelona.jpg',
+    imageUrl: '/images/spain/Barcelona.webp',
     linkText: 'Discover Barcelona →'
   },
   {
@@ -25,7 +25,7 @@ export const SPAIN_DESTINATIONS: Destination[] = [
     name: 'Seville',
     subtitle: 'Flamenco & Moorish Palaces',
     description: 'Flamenco, orange trees and the Alc\u00e1zar in the heart of Andalusia.',
-    imageUrl: '/images/spain/cities/seville0.jpg',
+    imageUrl: '/images/spain/cities/seville0.webp',
     linkText: 'Discover Seville →'
   },
   {
@@ -34,7 +34,7 @@ export const SPAIN_DESTINATIONS: Destination[] = [
     name: 'Valencia',
     subtitle: 'City of Arts & Sciences',
     description: 'Futuristic architecture, historic markets and authentic paella.',
-    imageUrl: '/images/spain/valencia.jpg',
+    imageUrl: '/images/spain/valencia.webp',
     linkText: 'Discover Valencia →'
   },
   {
@@ -43,7 +43,7 @@ export const SPAIN_DESTINATIONS: Destination[] = [
     name: 'Granada',
     subtitle: 'The Alhambra',
     description: 'Moorish palaces at the foot of the Sierra Nevada.',
-    imageUrl: '/images/spain/granada.jpg',
+    imageUrl: '/images/spain/granada.webp',
     linkText: 'Discover Granada →'
   },
   {
@@ -52,7 +52,7 @@ export const SPAIN_DESTINATIONS: Destination[] = [
     name: 'Mallorca',
     subtitle: 'Island Coves',
     description: 'Turquoise coves and mountain roads in the Balearic Islands.',
-    imageUrl: '/images/spain/mallorca.jpg',
+    imageUrl: '/images/spain/mallorca.webp',
     linkText: 'Discover Mallorca →'
   }
 ];

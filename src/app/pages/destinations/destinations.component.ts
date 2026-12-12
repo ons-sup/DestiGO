@@ -28,6 +28,6 @@ export class DestinationsComponent {
   }
 
   heroImage() {
-    return this.countryService.currentCountry() === 'spain' ? '/images/spain/spain1.jpg' : '/assets/images/italy-destinations.jpg';
+    return this.countryService.currentCountry() === 'spain' ? '/images/spain/spain1.webp' : '/assets/images/italy-destinations.jpg';
   }
 }
