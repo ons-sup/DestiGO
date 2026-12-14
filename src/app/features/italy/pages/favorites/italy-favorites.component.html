@@ -1,0 +1,77 @@
+<section class="fav-hero" aria-labelledby="italy-favorites-title">
+  <img
+    class="fav-hero__image"
+    appItalySafeImage
+    fallbackLabel="Italy"
+    src="/images/italy/destinations/cinque-terre/cinque-terre-manarola.jpg"
+    alt=""
+    loading="eager"
+    fetchpriority="high"
+  />
+  <div class="fav-hero__overlay" aria-hidden="true"></div>
+  <div class="fav-hero__content">
+    <p class="hero-eyebrow">
+      <span class="tricolor" aria-hidden="true"></span>
+      I tuoi preferiti
+    </p>
+    <h1 id="italy-favorites-title">Your Italy favorites</h1>
+    <p>Destinations and experiences you saved while exploring the Italy portal.</p>
+  </div>
+</section>
+
+<section class="fav-body" aria-label="Italy favorites list" appRevealOnScroll>
+  @if (items().length === 0) {
+    <div class="fav-empty reveal-item">
+      <p class="fav-empty__icon" aria-hidden="true">♡</p>
+      <h2>No favorites yet</h2>
+      <p>
+        Open a destination or experience and use the heart button to save it here.
+      </p>
+      <div class="fav-empty__actions">
+        <a class="btn btn--primary" routerLink="/italy/destinations">Explore destinations</a>
+        <a class="btn btn--outline" routerLink="/italy/experiences">Explore experiences</a>
+      </div>
+    </div>
+  } @else {
+    <header class="fav-header">
+      <h2>
+        {{ items().length }} saved {{ items().length === 1 ? 'item' : 'items' }}
+      </h2>
+      <a class="fav-header__link" routerLink="/italy/plan-your-trip">Open My Trip Plan →</a>
+    </header>
+
+    <div class="fav-grid">
+      @for (item of items(); track item.type + '-' + item.id) {
+        <article class="fav-card reveal-item">
+          <a class="fav-card__media" [routerLink]="item.route" [attr.aria-label]="'View ' + item.title">
+            <img
+              appItalySafeImage
+              [fallbackLabel]="item.title"
+              [src]="item.image"
+              [alt]="item.title"
+              loading="lazy"
+            />
+            <span class="fav-card__type">{{ item.type }}</span>
+          </a>
+          <div class="fav-card__body">
+            <h3>
+              <a [routerLink]="item.route">{{ item.title }}</a>
+            </h3>
+            <p>{{ item.description }}</p>
+            <div class="fav-card__actions">
+              <a class="fav-card__link" [routerLink]="item.route">View details →</a>
+              <button
+                type="button"
+                class="fav-card__remove"
+                (click)="remove(item.id)"
+                [attr.aria-label]="'Remove ' + item.title + ' from favorites'"
+              >
+                Remove
+              </button>
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+  }
+</section>

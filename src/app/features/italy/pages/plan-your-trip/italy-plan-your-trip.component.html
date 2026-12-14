@@ -1,0 +1,277 @@
+<section class="trip-plan">
+  <header class="trip-plan__header">
+    <a class="trip-plan__back" routerLink="/italy">← Back to Italy</a>
+    <h1 class="trip-plan__title">Plan your Italy trip</h1>
+    <p class="trip-plan__lead">
+      Build a simple day-by-day itinerary from the Italy data, and keep the destinations and
+      experiences you want to remember.
+    </p>
+  </header>
+
+  <section class="planner-card" aria-labelledby="itinerary-builder-title" appRevealOnScroll>
+    <div class="planner-card__head">
+      <h2 id="itinerary-builder-title">Itinerary builder</h2>
+      <p>
+        Choose a length, destinations and interests. Suggestions are assembled from the Italy
+        destination and experience content.
+      </p>
+    </div>
+
+    <form class="planner-form" (submit)="$event.preventDefault(); generateItinerary()">
+      <div class="planner-field planner-field--days">
+        <label for="trip-days">Trip length (2–14 days)</label>
+        <input
+          id="trip-days"
+          type="number"
+          min="2"
+          max="14"
+          [value]="days()"
+          (input)="days.set(+$any($event.target).value)"
+        />
+      </div>
+
+      <fieldset class="planner-field">
+        <legend>Destinations</legend>
+        <div class="planner-chips">
+          @for (destination of plannerDestinations; track destination.id) {
+            <label class="chip">
+              <input
+                type="checkbox"
+                [checked]="selectedDestinations().includes(destination.id)"
+                (change)="toggleDestination(destination.id)"
+              />
+              {{ destination.name }}
+            </label>
+          }
+        </div>
+      </fieldset>
+
+      <fieldset class="planner-field">
+        <legend>Interests</legend>
+        <div class="planner-chips">
+          @for (interest of interestOptions; track interest.value) {
+            <label class="chip">
+              <input
+                type="checkbox"
+                [checked]="selectedInterests().includes(interest.value)"
+                (change)="toggleInterest(interest.value)"
+              />
+              {{ interest.label }}
+            </label>
+          }
+        </div>
+      </fieldset>
+
+      @if (formError()) {
+        <p class="planner-error" role="alert">{{ formError() }}</p>
+      }
+
+      <div class="planner-actions">
+        <button type="submit" class="trip-plan__cta">Generate itinerary</button>
+        <button type="button" class="trip-plan__cta trip-plan__cta--ghost" (click)="resetItinerary()">
+          Reset
+        </button>
+      </div>
+    </form>
+
+    @if (itinerary().length > 0) {
+      <div class="itinerary" aria-live="polite">
+        <div class="itinerary__head">
+          <h3>Your {{ itinerary().length }}-day suggestion</h3>
+          <button
+            type="button"
+            class="trip-plan__cta trip-plan__cta--ghost"
+            (click)="generateItinerary()"
+          >
+            Regenerate
+          </button>
+        </div>
+        <ol class="itinerary__days">
+          @for (day of itinerary(); track day.day) {
+            <li class="itinerary-day reveal-item">
+              <h4>{{ day.title }}</h4>
+              <dl>
+                <div>
+                  <dt>Start</dt>
+                  <dd>{{ day.start }}</dd>
+                </div>
+                <div>
+                  <dt>Taste</dt>
+                  <dd>{{ day.taste }}</dd>
+                </div>
+                <div>
+                  <dt>Wander</dt>
+                  <dd>{{ day.wander }}</dd>
+                </div>
+                <div>
+                  <dt>Evening</dt>
+                  <dd>{{ day.evening }}</dd>
+                </div>
+              </dl>
+            </li>
+          }
+        </ol>
+        <p class="itinerary__note">
+          Simple suggestions generated from the portal’s Italy data. No opening hours, prices or
+          availability are implied.
+        </p>
+      </div>
+    }
+  </section>
+
+  <section class="saved" aria-labelledby="saved-title" appRevealOnScroll>
+    <div class="saved__head">
+      <div>
+        <h2 id="saved-title">Saved for later</h2>
+        <p>
+          {{ totalCount() }} saved {{ totalCount() === 1 ? 'item' : 'items' }} from destination
+          and experience pages.
+        </p>
+      </div>
+      @if (totalCount() > 0) {
+        <button type="button" class="trip-plan__cta trip-plan__cta--ghost" (click)="requestClear()">
+          Clear all
+        </button>
+      }
+    </div>
+
+    @if (confirmClear()) {
+      <div class="confirm" role="alertdialog" aria-labelledby="confirm-title">
+        <p id="confirm-title">Remove all saved destinations and experiences?</p>
+        <div class="confirm__actions">
+          <button type="button" class="trip-plan__cta" (click)="clearAll()">Yes, clear all</button>
+          <button type="button" class="trip-plan__cta trip-plan__cta--ghost" (click)="cancelClear()">
+            Cancel
+          </button>
+        </div>
+      </div>
+    }
+
+    @if (feedback()) {
+      <p class="saved__feedback" role="status">{{ feedback() }}</p>
+    }
+
+    @if (isEmpty()) {
+      <div class="trip-plan__empty">
+        <h2>Your trip plan is empty</h2>
+        <p>
+          Browse Italy and use “Add to My Trip” on any destination or experience you want to keep.
+        </p>
+        <div class="trip-plan__empty-actions">
+          <a class="trip-plan__cta" routerLink="/italy/destinations">Browse destinations</a>
+          <a class="trip-plan__cta trip-plan__cta--ghost" routerLink="/italy/experiences">
+            Browse experiences
+          </a>
+        </div>
+      </div>
+    } @else {
+      @if (destinations().length > 0) {
+        <section class="trip-plan__section" aria-labelledby="saved-destinations-heading">
+          <h2 id="saved-destinations-heading">Destinations</h2>
+          <div class="trip-plan__grid">
+            @for (destination of destinations(); track destination.id) {
+              <article class="trip-card reveal-item">
+                <a
+                  class="trip-card__media"
+                  [routerLink]="['/italy/destinations', destination.id]"
+                  [attr.aria-label]="'View ' + destination.name"
+                >
+                  @if (destination.heroImage) {
+                    <img [src]="destination.heroImage" [alt]="destination.name" loading="lazy" />
+                  } @else {
+                    <span class="trip-card__placeholder" aria-hidden="true">
+                      {{ destination.name }}
+                    </span>
+                  }
+                </a>
+                <div class="trip-card__body">
+                  <p class="trip-card__kind">Destination</p>
+                  <h3>
+                    <a [routerLink]="['/italy/destinations', destination.id]">
+                      {{ destination.name }}
+                    </a>
+                  </h3>
+                  @if (destination.tagline) {
+                    <p class="trip-card__text">{{ destination.tagline }}</p>
+                  }
+                  <div class="trip-card__actions">
+                    <a class="trip-card__link" [routerLink]="['/italy/destinations', destination.id]">
+                      View details →
+                    </a>
+                    <button
+                      type="button"
+                      class="trip-card__remove"
+                      (click)="removeDestination(destination.id)"
+                      [attr.aria-label]="'Remove ' + destination.name + ' from my trip'"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                </div>
+              </article>
+            }
+          </div>
+        </section>
+      }
+
+      @if (experiences().length > 0) {
+        <section class="trip-plan__section" aria-labelledby="saved-experiences-heading">
+          <h2 id="saved-experiences-heading">Experiences</h2>
+          <div class="trip-plan__grid">
+            @for (experience of experiences(); track experience.id) {
+              <article class="trip-card reveal-item">
+                <a
+                  class="trip-card__media"
+                  [routerLink]="['/italy/experiences', experience.id]"
+                  [attr.aria-label]="'View ' + experience.title"
+                >
+                  @if (experience.heroImage) {
+                    <img [src]="experience.heroImage" [alt]="experience.title" loading="lazy" />
+                  } @else {
+                    <span class="trip-card__placeholder" aria-hidden="true">
+                      {{ experience.title }}
+                    </span>
+                  }
+                </a>
+                <div class="trip-card__body">
+                  <p class="trip-card__kind">{{ categoryLabel(experience.category) }}</p>
+                  <h3>
+                    <a [routerLink]="['/italy/experiences', experience.id]">
+                      {{ experience.title }}
+                    </a>
+                  </h3>
+                  @if (experience.description) {
+                    <p class="trip-card__text">{{ experience.description }}</p>
+                  }
+                  <div class="trip-card__actions">
+                    <a class="trip-card__link" [routerLink]="['/italy/experiences', experience.id]">
+                      View details →
+                    </a>
+                    <button
+                      type="button"
+                      class="trip-card__remove"
+                      (click)="removeExperience(experience.id)"
+                      [attr.aria-label]="'Remove ' + experience.title + ' from my trip'"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                </div>
+              </article>
+            }
+          </div>
+        </section>
+      }
+    }
+  </section>
+
+  <div class="trip-plan__footer">
+    <a class="trip-plan__cta trip-plan__cta--ghost" routerLink="/italy/destinations">
+      Explore destinations
+    </a>
+    <a class="trip-plan__cta trip-plan__cta--ghost" routerLink="/italy/experiences">
+      Explore experiences
+    </a>
+    <a class="trip-plan__cta trip-plan__cta--ghost" routerLink="/italy">Back to Italy Home</a>
+  </div>
+</section>

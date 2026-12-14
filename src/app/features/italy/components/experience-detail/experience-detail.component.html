@@ -9,53 +9,159 @@
 } @else if (experience(); as exp) {
   <app-hero-section
     [isDetailPage]="true"
-    [eyebrow]="getCategoryLabel(exp.category)"
+    [eyebrow]="categoryLabel(exp.category)"
     [title]="exp.title"
     [titleAccent]="' '"
-    [subtitle]="' '"
+    [subtitle]="exp.location ?? ''"
     [imageSrc]="exp.heroImage"
   />
 
   <main class="detail-main">
-    <div class="detail-header">
+    <nav class="exp-breadcrumb" aria-label="Breadcrumb">
+      <a routerLink="/italy">Italy</a>
+      <span aria-hidden="true">/</span>
+      <a [routerLink]="backRoute('/experiences')">Experiences</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{{ exp.title }}</span>
+    </nav>
+
+    <header class="detail-header">
       <div class="header-content">
-        <span class="category-badge">{{ getCategoryLabel(exp.category) }}</span>
-        <h2>{{ exp.title }}</h2>
+        <span class="category-badge">{{ categoryLabel(exp.category) }}</span>
         <p class="tagline">{{ exp.description }}</p>
       </div>
-    </div>
 
-    <section class="detail-section highlights-section" aria-labelledby="highlights-heading">
-      <div class="section-container">
-        <h2 id="highlights-heading">Highlights</h2>
-        <div class="highlights-grid">
-          @for (highlight of exp.highlights; track highlight.name) {
-            <article class="highlight-card">
-              <div class="highlight-image-wrapper">
-                @if (highlight.image) {
-                  <img [src]="highlight.image" [alt]="highlight.name" loading="lazy">
-                } @else {
-                  <div class="image-placeholder" aria-hidden="true">{{ highlight.name }}</div>
-                }
-              </div>
-              <div class="highlight-info">
-                <h3>{{ highlight.name }}</h3>
-                <p class="highlight-region">{{ highlight.region }}</p>
-                <p>{{ highlight.description }}</p>
-              </div>
-            </article>
-          }
-        </div>
+      <div class="exp-actions">
+        <app-favorite-button
+          [destinationId]="exp.id"
+          [ariaLabel]="'Add ' + exp.title + ' to favorites'"
+          size="large"
+        />
+        <button
+          class="exp-share"
+          type="button"
+          (click)="share()"
+          [attr.aria-label]="'Share ' + exp.title"
+          [title]="'Share ' + exp.title"
+        >
+          <span class="exp-share-icon">↗</span>
+          <span class="exp-share-label">Share</span>
+        </button>
+        <button
+          class="exp-share"
+          type="button"
+          (click)="addToTrip()"
+          [disabled]="isExperienceInTrip()"
+          [attr.aria-label]="
+            isExperienceInTrip()
+              ? exp.title + ' is already in my trip'
+              : 'Add ' + exp.title + ' to my trip'
+          "
+        >
+          <span class="exp-share-icon">{{ isExperienceInTrip() ? '✓' : '+' }}</span>
+          <span class="exp-share-label">
+            {{ isExperienceInTrip() ? 'Added to My Trip' : 'Add to My Trip' }}
+          </span>
+        </button>
+        <a class="exp-share" routerLink="/italy/plan-your-trip">
+          <span class="exp-share-icon">🗺</span>
+          <span class="exp-share-label">View My Trip Plan</span>
+        </a>
       </div>
-    </section>
+
+      @if (tripAdded()) {
+        <div class="share-copied" role="status">
+          <span class="share-copied-icon">✓</span>
+          <span class="share-copied-text">{{ exp.title }} was added to your trip plan.</span>
+        </div>
+      }
+      @if (shareCopied()) {
+        <div class="share-copied" role="status">
+          <span class="share-copied-icon">✓</span>
+          <span class="share-copied-text">Link copied!</span>
+        </div>
+      }
+      @if (shareError()) {
+        <div class="share-error" role="alert">{{ shareError() }}</div>
+      }
+    </header>
+
+    @if (exp.location || exp.duration || exp.bestTime || exp.difficulty) {
+      <section class="exp-facts" aria-label="Practical information">
+        <div class="section-container">
+          <dl class="exp-facts__grid">
+            @if (exp.location) {
+              <div>
+                <dt>Location</dt>
+                <dd>{{ exp.location }}</dd>
+              </div>
+            }
+            @if (exp.duration) {
+              <div>
+                <dt>Duration</dt>
+                <dd>{{ exp.duration }}</dd>
+              </div>
+            }
+            @if (exp.bestTime) {
+              <div>
+                <dt>Best time</dt>
+                <dd>{{ exp.bestTime }}</dd>
+              </div>
+            }
+            @if (exp.difficulty) {
+              <div>
+                <dt>Difficulty</dt>
+                <dd>{{ exp.difficulty }}</dd>
+              </div>
+            }
+          </dl>
+        </div>
+      </section>
+    }
+
+    @if (exp.highlights.length > 0) {
+      <section class="detail-section highlights-section" aria-labelledby="highlights-heading" appRevealOnScroll>
+        <div class="section-container">
+          <div class="section-heading">
+            <p class="section-eyebrow">What you will see</p>
+            <h2 id="highlights-heading">Highlights</h2>
+          </div>
+          <div class="highlights-grid">
+            @for (highlight of exp.highlights; track highlight.name) {
+              <article class="highlight-card reveal-item">
+                <div class="highlight-image-wrapper">
+                  @if (highlight.image) {
+                    <img
+                      appItalySafeImage
+                      [fallbackLabel]="highlight.name"
+                      [src]="highlight.image"
+                      [alt]="highlight.name"
+                      loading="lazy"
+                    />
+                  }
+                </div>
+                <div class="highlight-info">
+                  <h3>{{ highlight.name }}</h3>
+                  <p class="highlight-region">{{ highlight.region }}</p>
+                  <p>{{ highlight.description }}</p>
+                </div>
+              </article>
+            }
+          </div>
+        </div>
+      </section>
+    }
 
     @if (exp.wineSection) {
-      <section class="detail-section wine-section" aria-labelledby="wine-heading">
+      <section class="detail-section wine-section" aria-labelledby="wine-heading" appRevealOnScroll>
         <div class="section-container">
-          <h2 id="wine-heading">{{ exp.wineSection.title }}</h2>
+          <div class="section-heading">
+            <p class="section-eyebrow">At the table</p>
+            <h2 id="wine-heading">{{ exp.wineSection.title }}</h2>
+          </div>
           <div class="wine-grid">
             @for (wine of exp.wineSection.wines; track wine.name) {
-              <article class="wine-card">
+              <article class="wine-card reveal-item">
                 <h3>{{ wine.name }}</h3>
                 <p class="wine-region">{{ wine.region }}</p>
                 <p>{{ wine.description }}</p>
@@ -66,23 +172,116 @@
       </section>
     }
 
-    <section class="detail-section where-to-try-section" aria-labelledby="where-heading">
-      <div class="section-container">
-        <h2 id="where-heading">Where to Try It</h2>
-        <p class="section-intro">Visit these destinations to experience the authentic flavors and traditions of this category.</p>
-        <div class="where-grid">
-          @for (item of exp.whereToTry; track item.destinationId) {
-            <a [routerLink]="[backRoute('/destinations'), item.destinationId]" class="where-card">
-              <h3>{{ item.destinationName }}</h3>
-              <p>{{ item.note }}</p>
-            </a>
-          }
+    @if (exp.whereToTry.length > 0) {
+      <section class="detail-section where-to-try-section" aria-labelledby="where-heading" appRevealOnScroll>
+        <div class="section-container">
+          <div class="section-heading">
+            <p class="section-eyebrow">On the map</p>
+            <h2 id="where-heading">Where to try it</h2>
+          </div>
+          <p class="section-intro">
+            Visit these destinations to experience the authentic flavors and traditions of this
+            experience.
+          </p>
+          <div class="where-grid">
+            @for (item of exp.whereToTry; track item.destinationId) {
+              <a [routerLink]="[backRoute('/destinations'), item.destinationId]" class="where-card reveal-item">
+                <h3>{{ item.destinationName }}</h3>
+                <p>{{ item.note }}</p>
+                <span>Open destination <span aria-hidden="true">→</span></span>
+              </a>
+            }
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+    }
+
+    @if (exp.practicalInfo?.length) {
+      <section class="detail-section exp-practical" aria-labelledby="practical-heading" appRevealOnScroll>
+        <div class="section-container">
+          <div class="section-heading">
+            <p class="section-eyebrow">Before you go</p>
+            <h2 id="practical-heading">Good to know</h2>
+          </div>
+          <ul class="exp-practical__list">
+            @for (item of exp.practicalInfo; track item) {
+              <li>{{ item }}</li>
+            }
+          </ul>
+        </div>
+      </section>
+    }
+
+    @if (relatedDestinations().length > 0) {
+      <section class="detail-section" aria-labelledby="related-destinations-heading" appRevealOnScroll>
+        <div class="section-container">
+          <div class="section-heading">
+            <p class="section-eyebrow">Nearby</p>
+            <h2 id="related-destinations-heading">Related destinations</h2>
+          </div>
+          <div class="exp-related-destinations">
+            @for (destination of relatedDestinations(); track destination.id) {
+              <a class="exp-destination-pill" [routerLink]="['/italy/destinations', destination.id]">
+                <img
+                  appItalySafeImage
+                  [fallbackLabel]="destination.name"
+                  [src]="destination.heroImage"
+                  [alt]="destination.name"
+                  loading="lazy"
+                />
+                <span>{{ destination.name }} <span aria-hidden="true">→</span></span>
+              </a>
+            }
+          </div>
+        </div>
+      </section>
+    }
+
+    @if (relatedExperiences().length > 0) {
+      <section class="detail-section" aria-labelledby="related-experiences-heading" appRevealOnScroll>
+        <div class="section-container">
+          <div class="section-heading">
+            <p class="section-eyebrow">Keep exploring</p>
+            <h2 id="related-experiences-heading">Related experiences</h2>
+          </div>
+          <div class="exp-related">
+            @for (related of relatedExperiences(); track related.id) {
+              <article class="exp-related-card reveal-item">
+                <a class="exp-related-card__media" [routerLink]="['/italy/experiences', related.id]">
+                  <img
+                    appItalySafeImage
+                    [fallbackLabel]="related.title"
+                    [src]="related.heroImage"
+                    [alt]="related.title"
+                    loading="lazy"
+                  />
+                </a>
+                <div class="exp-related-card__body">
+                  <h3>
+                    <a [routerLink]="['/italy/experiences', related.id]">{{ related.title }}</a>
+                  </h3>
+                  <p>{{ related.description }}</p>
+                </div>
+              </article>
+            }
+          </div>
+        </div>
+      </section>
+    }
+
+    <nav class="exp-nav" aria-label="Previous and next experiences">
+      @if (previousId(); as prevId) {
+        <a class="exp-nav__link exp-nav__link--prev" [routerLink]="['/italy/experiences', prevId]">
+          <span class="exp-nav__label">Previous</span>
+          <span>{{ previousTitle() }}</span>
+        </a>
+      }
+      @if (nextId(); as nextId) {
+        <a class="exp-nav__link exp-nav__link--next" [routerLink]="['/italy/experiences', nextId]">
+          <span class="exp-nav__label">Next</span>
+          <span>{{ nextTitle() }}</span>
+        </a>
+      }
+    </nav>
   </main>
 }
-
-<ng-template #placeholder>
-  <div class="image-placeholder" aria-hidden="true">Image not available</div>
-</ng-template>

@@ -1,0 +1,237 @@
+<div class="italy-home">
+  <section class="hero" aria-labelledby="italy-hero-title">
+    <img
+      class="hero__image"
+      appItalySafeImage
+      fallbackLabel="Positano"
+      src="/images/italy/heroes/positano-view.jpg"
+      alt="View of Positano on the Amalfi Coast"
+      loading="eager"
+      fetchpriority="high"
+    />
+    <div class="hero__overlay" aria-hidden="true"></div>
+    <div class="hero__content">
+      <p class="hero__eyebrow">
+        <span class="tricolor" aria-hidden="true"></span>
+        ITALIA · LA DOLCE VITA
+      </p>
+      <h1 id="italy-hero-title">Italy, in <em>full color</em>.</h1>
+      <p class="hero__subtitle">Coastal beauty, timeless cities and unforgettable moments.</p>
+      <div class="hero__actions">
+        <a class="btn btn--primary" routerLink="/italy/destinations">Explore destinations</a>
+        <a class="btn btn--ghost" routerLink="/italy/plan-your-trip">Plan your trip</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="intro" aria-labelledby="italy-intro-title" appRevealOnScroll>
+    <div class="intro__inner">
+      <div class="intro__copy reveal-item">
+        <p class="eyebrow">Benvenuti in Italia</p>
+        <h2 id="italy-intro-title">A peninsula of art, coast and table</h2>
+        <p>
+          Italy compresses an extraordinary range of landscapes and traditions into a narrow
+          peninsula. Alpine lakes sit a few hours from Venetian lagoons; Etruscan walls, Baroque
+          churches and postwar design share the same cities.
+        </p>
+        <p>
+          This portal focuses on six destinations and four ways to experience them. Use them as a
+          starting point, not a checklist: the best Italian travel usually happens between the
+          planned stops.
+        </p>
+        <div class="intro__meta" aria-label="Portal content summary">
+          <span>{{ destinations.length }} destinations</span>
+          <span>{{ experiences.length }} experience themes</span>
+          <span>20 regions</span>
+        </div>
+        <a class="text-link" routerLink="/italy/about">More about Italy <span aria-hidden="true">→</span></a>
+      </div>
+      <aside class="intro__quote reveal-item" aria-label="Italian proverb">
+        <p class="intro__quote-text" lang="it">“Chi va piano, va sano e va lontano.”</p>
+        <p class="intro__quote-translation">
+          Who goes slowly goes safely and far.
+        </p>
+        <span class="tricolor" aria-hidden="true"></span>
+      </aside>
+    </div>
+  </section>
+
+  <section class="heritage" aria-labelledby="italy-heritage-title" appRevealOnScroll>
+    <div class="heritage__inner">
+      <div class="heritage__heading">
+        <p class="eyebrow reveal-item">Italy in context</p>
+        <h2 id="italy-heritage-title" class="reveal-item">A heritage written across millennia</h2>
+        <p class="heritage__lead reveal-item">
+          A few anchors for understanding the country before you start planning.
+        </p>
+      </div>
+      <ul class="heritage__stats">
+        @for (fact of heritageFacts; track fact.label; let i = $index) {
+          <li class="heritage__stat reveal-item" [style.--item-delay]="i * 70 + 'ms'">
+            <span class="heritage__value">{{ fact.value }}</span>
+            <span class="heritage__label">{{ fact.label }}</span>
+            <span class="heritage__detail">{{ fact.detail }}</span>
+          </li>
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="destinations" aria-labelledby="italy-destinations-title" appRevealOnScroll>
+    <div class="section-inner">
+      <header class="section-head">
+        <div>
+          <p class="eyebrow reveal-item">Where to go</p>
+          <h2 id="italy-destinations-title" class="reveal-item">Six places to start</h2>
+          <p class="section-head__lead reveal-item">
+            Cities, coast and villages chosen for what they reveal about Italy.
+          </p>
+        </div>
+        <a class="section-link reveal-item" routerLink="/italy/destinations">
+          All destinations <span aria-hidden="true">→</span>
+        </a>
+      </header>
+
+      <div class="destination-grid">
+        @for (destination of destinations; track destination.id; let i = $index) {
+          <article class="destination-card reveal-item" [style.--item-delay]="i * 60 + 'ms'">
+            <a
+              class="destination-card__media"
+              [routerLink]="['/italy/destinations', destination.id]"
+              [attr.aria-label]="'Discover ' + destination.name"
+            >
+              <img
+                appItalySafeImage
+                [fallbackLabel]="destination.name"
+                [src]="destination.heroImage"
+                [alt]="destination.name"
+                loading="lazy"
+              />
+            </a>
+            <div class="destination-card__body">
+              <p class="card-tag">{{ destination.tagline }}</p>
+              <h3>
+                <a [routerLink]="['/italy/destinations', destination.id]">
+                  {{ destination.name }}
+                </a>
+              </h3>
+              <a class="text-link" [routerLink]="['/italy/destinations', destination.id]">
+                Discover {{ destination.name }} <span aria-hidden="true">→</span>
+              </a>
+            </div>
+          </article>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="experiences" aria-labelledby="italy-experiences-title" appRevealOnScroll>
+    <div class="section-inner">
+      <header class="section-head">
+        <div>
+          <p class="eyebrow reveal-item">How to experience Italy</p>
+          <h2 id="italy-experiences-title" class="reveal-item">Four ways in</h2>
+          <p class="section-head__lead reveal-item">
+            The same country read through food, art, coast or mountains.
+          </p>
+        </div>
+        <a class="section-link reveal-item" routerLink="/italy/experiences">
+          All experiences <span aria-hidden="true">→</span>
+        </a>
+      </header>
+
+      <div class="experience-grid">
+        @for (experience of experiences; track experience.id; let i = $index) {
+          <article class="experience-card reveal-item" [style.--item-delay]="i * 70 + 'ms'">
+            <a
+              class="experience-card__media"
+              [routerLink]="['/italy/experiences', experience.id]"
+              [attr.aria-label]="'Explore ' + experience.title"
+            >
+              <img
+                appItalySafeImage
+                [fallbackLabel]="experience.title"
+                [src]="experience.heroImage"
+                [alt]="experience.title"
+                loading="lazy"
+              />
+            </a>
+            <div class="experience-card__body">
+              <p class="card-tag">{{ categoryLabel(experience.category) }}</p>
+              <h3>
+                <a [routerLink]="['/italy/experiences', experience.id]">
+                  {{ experience.title }}
+                </a>
+              </h3>
+              <p>{{ experience.description }}</p>
+              <a class="text-link" [routerLink]="['/italy/experiences', experience.id]">
+                Explore {{ experience.title }} <span aria-hidden="true">→</span>
+              </a>
+            </div>
+          </article>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="culture" aria-labelledby="italy-culture-title" appRevealOnScroll>
+    <div class="section-inner">
+      <header class="section-head">
+        <div>
+          <p class="eyebrow reveal-item">Italian culture</p>
+          <h2 id="italy-culture-title" class="reveal-item">Food, stone, landscape, ritual</h2>
+          <p class="section-head__lead reveal-item">
+            Four threads that keep showing up wherever you go.
+          </p>
+        </div>
+      </header>
+
+      <div class="culture-grid">
+        @for (note of cultureNotes; track note.title; let i = $index) {
+          <article
+            class="culture-card reveal-item"
+            [class.culture-card--horizontal]="i === 1 || i === 2"
+            [style.--item-delay]="i * 60 + 'ms'"
+          >
+            @if (note.image) {
+              <img
+                appItalySafeImage
+                [fallbackLabel]="note.title"
+                [src]="note.image"
+                [alt]="note.alt ?? note.title"
+                loading="lazy"
+              />
+            }
+            <div class="culture-card__body">
+              <h3>{{ note.title }}</h3>
+              <p>{{ note.text }}</p>
+              @if (note.link) {
+                <a class="text-link" [routerLink]="note.link">
+                  {{ note.linkLabel }} <span aria-hidden="true">→</span>
+                </a>
+              }
+            </div>
+          </article>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="cta" aria-labelledby="italy-cta-title" appRevealOnScroll>
+    <div class="cta__panel reveal-item">
+      <div class="cta__copy">
+        <p class="eyebrow">Start your Italian journey</p>
+        <h2 id="italy-cta-title">Build the trip you will remember</h2>
+        <p>
+          Save the destinations and experiences that appeal to you, then shape them into your own
+          plan.
+        </p>
+      </div>
+      <div class="cta__actions">
+        <a class="btn btn--primary" routerLink="/italy/plan-your-trip">Plan your trip</a>
+        <a class="btn btn--outline" routerLink="/italy/destinations">Browse destinations</a>
+        <a class="btn btn--outline" routerLink="/italy/experiences">Browse experiences</a>
+      </div>
+    </div>
+  </section>
+</div>

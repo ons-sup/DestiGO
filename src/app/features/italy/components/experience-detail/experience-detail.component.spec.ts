@@ -41,11 +41,15 @@ describe('ExperienceDetailComponent', () => {
     expect(component.experience).toBeDefined();
   });
 
-  it('should have getCategoryLabel method', () => {
-    expect(typeof component.getCategoryLabel).toBe('function');
+  it('should have categoryLabel method', () => {
+    expect(typeof component.categoryLabel).toBe('function');
   });
 
-  it('should have trackByName method', () => {
-    expect(typeof component.trackByName).toBe('function');
+  it('should expose trip and related-experience state', () => {
+    expect(component.isExperienceInTrip).toBeDefined();
+    expect(typeof component.addToTrip).toBe('function');
+    expect(component.relatedExperiences).toBeDefined();
+    expect(component.previousId).toBeDefined();
+    expect(component.nextId).toBeDefined();
   });
 });

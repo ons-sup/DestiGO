@@ -1,0 +1,75 @@
+<section class="about-hero" aria-labelledby="italy-about-title">
+  <img
+    class="about-hero__image"
+    appItalySafeImage
+    fallbackLabel="Venice"
+    src="/images/italy/destinations/venice/venice-grand-canal.jpg"
+    alt=""
+    loading="eager"
+    fetchpriority="high"
+  />
+  <div class="about-hero__overlay" aria-hidden="true"></div>
+  <div class="about-hero__content">
+    <p class="hero-eyebrow">
+      <span class="tricolor" aria-hidden="true"></span>
+      About Italy
+    </p>
+    <h1 id="italy-about-title">A country best understood slowly</h1>
+    <p>
+      Regions, layers of history and a table culture that changes every few hundred kilometres.
+    </p>
+  </div>
+</section>
+
+<section class="about-body" appRevealOnScroll>
+  @for (section of sections; track section.id; let i = $index) {
+    <article
+      class="about-section reveal-item"
+      [class.about-section--reverse]="i % 2 === 1"
+      [attr.aria-labelledby]="'about-' + section.id"
+    >
+      @if (section.image) {
+        <figure class="about-section__media">
+          <img
+            appItalySafeImage
+            [fallbackLabel]="section.title"
+            [src]="section.image"
+            [alt]="section.alt ?? section.title"
+            loading="lazy"
+          />
+          <figcaption>{{ section.eyebrow }}</figcaption>
+        </figure>
+      }
+      <div class="about-section__copy">
+        <p class="eyebrow">{{ section.eyebrow }}</p>
+        <h2 [id]="'about-' + section.id">{{ section.title }}</h2>
+        @for (paragraph of section.body; track $index) {
+          <p>{{ paragraph }}</p>
+        }
+      </div>
+    </article>
+  }
+
+  <section class="about-practical reveal-item" aria-labelledby="about-practical-title">
+    <p class="eyebrow">Before you go</p>
+    <h2 id="about-practical-title">Practical travel information</h2>
+    <dl class="about-practical__grid">
+      @for (fact of practicalFacts; track fact.label) {
+        <div>
+          <dt>{{ fact.label }}</dt>
+          <dd>{{ fact.value }}</dd>
+        </div>
+      }
+    </dl>
+  </section>
+
+  <section class="about-links reveal-item" aria-labelledby="about-links-title">
+    <p class="eyebrow">Keep exploring</p>
+    <h2 id="about-links-title">Choose your next Italy page</h2>
+    <div class="about-links__actions">
+      <a class="btn btn--primary" routerLink="/italy/plan-your-trip">Plan your trip</a>
+      <a class="btn btn--outline" routerLink="/italy/destinations">Browse destinations</a>
+      <a class="btn btn--outline" routerLink="/italy/experiences">Browse experiences</a>
+    </div>
+  </section>
+</section>

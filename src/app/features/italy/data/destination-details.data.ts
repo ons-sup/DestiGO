@@ -38,7 +38,7 @@ export const DESTINATION_DETAILS: DestinationDetail[] = [
     id: 'rome',
     name: 'Rome',
     tagline: 'The Eternal City',
-    heroImage: '/assets/images/Rome.jfif',
+    heroImage: '/images/italy/destinations/rome/rome-colosseum.jpg',
     about: [
       'Rome is a living museum where ancient history meets vibrant modern life. Walk through the Forum where Julius Caesar once spoke, toss a coin into the Trevi Fountain, and marvel at the Pantheon\'s perfect dome — all within streets that have witnessed 2,700 years of civilization.',
       'Beyond the monuments, Rome lives in its neighborhoods: Trastevere\'s ivy-clad trattorias, Monti\'s vintage boutiques, Testaccio\'s authentic food scene. Every piazza has its rhythm, every church hides a masterpiece, and every meal is a celebration of cucina romana — carbonara, cacio e pepe, supplì — made with reverence for tradition.',
@@ -77,7 +77,7 @@ export const DESTINATION_DETAILS: DestinationDetail[] = [
     id: 'venice',
     name: 'Venice',
     tagline: 'The City of Canals',
-    heroImage: '/assets/images/Venice.jfif',
+    heroImage: '/images/italy/destinations/venice/venice-grand-canal.jpg',
     about: [
       'Venice floats on a lagoon like a dream — 118 islands stitched together by 400 bridges, where canals replace streets and gondolas glide past palaces that have stood for centuries. There are no cars, no scooters, only the lapping of water against ancient foundations and the echo of footsteps on stone.',
       'Beyond St. Mark\'s Square lies a city of quiet campi (squares), hidden courtyards, and artisan workshops where glassblowers, mask-makers, and bookbinders keep centuries-old crafts alive. Each sestiere (district) has its character: San Marco\'s grandeur, Cannaregio\'s local rhythm, Dorsoduro\'s art scene, Castello\'s maritime soul.',
@@ -115,7 +115,7 @@ export const DESTINATION_DETAILS: DestinationDetail[] = [
     id: 'florence',
     name: 'Florence',
     tagline: 'The Art City',
-    heroImage: '/assets/images/florence.jpg',
+    heroImage: '/images/italy/destinations/florence/florence-duomo.jpg',
     about: [
       'Florence is the cradle of the Renaissance, a compact city where every street corner reveals a masterpiece. The Duomo\'s red dome dominates the skyline, Brunelleschi\'s engineering marvel watching over streets that Michelangelo, Leonardo, and Dante once walked. Art isn\'t confined to museums here — it\'s in the piazzas, the church facades, the very pavement.',
       'The Arno River splits the city, crossed by the Ponte Vecchio where goldsmiths have traded for centuries. On the north bank: the Uffizi, the Accademia, the Medici chapels. On the south (Oltrarno): artisan workshops, hidden gardens, and a slower, more local rhythm. This is a city to savor — long lunches of bistecca alla fiorentina, sunset aperitivi overlooking the rooftops, evenings wandering lamp-lit streets.',
@@ -129,7 +129,7 @@ export const DESTINATION_DETAILS: DestinationDetail[] = [
       { name: 'Boboli Gardens', image: '/assets/images/boboli-gardens.jpg', description: 'Vast Medici gardens behind Palazzo Pitti, an open-air museum of sculpture, grottoes, and manicured landscapes.' }
     ],
     food: [
-      { name: 'Bistecca alla Fiorentina', image: '/assets/images/bistecca.jpg', description: 'Thick-cut Chianina T-bone steak, grilled rare over charcoal, seasoned only with salt, pepper, and olive oil.' },
+      { name: 'Bistecca alla Fiorentina', image: '/images/italy/food/bistecca-alla-fiorentina.jpg', description: 'Thick-cut Chianina T-bone steak, grilled rare over charcoal, seasoned only with salt, pepper, and olive oil.' },
       { name: 'Ribollita', image: '/assets/images/ribollita.jpg', description: 'Hearty Tuscan bread soup with cannellini beans, kale, and vegetables — literally "reboiled" for deeper flavor.' },
       { name: 'Lampredotto', image: '/assets/images/lampredotto.jpg', description: 'Slow-cooked fourth stomach of cow, served in a crusty roll with salsa verde — Florence\'s ultimate street food.' }
     ],
@@ -153,7 +153,7 @@ export const DESTINATION_DETAILS: DestinationDetail[] = [
     id: 'milan',
     name: 'Milan',
     tagline: 'Fashion & Design Capital',
-    heroImage: '/assets/images/milan.jpg',
+    heroImage: '/images/italy/destinations/milan/milan-duomo.jpg',
     about: [
       'Milan is Italy\'s forward-looking metropolis — where Gothic spires meet glass towers, where Leonardo\'s Last Supper shares space with Prada\'s latest runway. The city moves fast: finance, fashion, design, and innovation converge in streets that have hosted emperors, artists, and entrepreneurs for two millennia.',
       'The Duomo\'s forest of marble pinnacles anchors the center, while the Galleria Vittorio Emanuele II — the world\'s oldest shopping arcade — gleams nearby. Brera\'s cobbled lanes hide art galleries and aperitivo bars; Navigli\'s canals pulse with nightlife; Porta Nuova\'s vertical forest towers redefine urban green space. Milan doesn\'t just follow trends; it sets them.',
@@ -169,7 +169,7 @@ export const DESTINATION_DETAILS: DestinationDetail[] = [
     food: [
       { name: 'Risotto alla Milanese', image: '/assets/images/risotto-milanese.jpg', description: 'Golden saffron risotto slow-cooked with beef broth, bone marrow, and Parmigiano — Milan\'s signature dish.' },
       { name: 'Cotoletta alla Milanese', image: '/assets/images/cotoletta.jpg', description: 'Bone-in veal cutlet breaded and fried in butter until golden — the original Milanese, not to be confused with Wiener schnitzel.' },
-      { name: 'Panettone', image: '/assets/images/panettone.jpg', description: 'Tall, dome-shaped sweet bread studded with candied fruit and raisins — Christmas tradition born in Milan.' }
+      { name: 'Panettone', image: '/images/italy/food/panettone.jpg', description: 'Tall, dome-shaped sweet bread studded with candied fruit and raisins — Christmas tradition born in Milan.' }
     ],
     neighborhoods: [
       { name: 'Brera', description: 'Artistic heart with the Pinacoteca, antique shops, cobblestone lanes, and the city\'s best aperitivo scene.' },
@@ -192,7 +192,7 @@ export const DESTINATION_DETAILS: DestinationDetail[] = [
     id: 'amalfi',
     name: 'Amalfi Coast',
     tagline: 'Mediterranean Paradise',
-    heroImage: '/assets/images/amalfi.jpg',
+    heroImage: '/images/italy/destinations/amalfi/amalfi-positano-coast.jpg',
     about: [
       'The Amalfi Coast unfurls like a ribbon along southern Italy\'s cliffs — a UNESCO landscape of vertical villages, lemon terraces, and turquoise waters that has seduced travelers since Roman emperors built villas here. The SS163 road clings to the precipice, offering heart-stopping views at every hairpin turn.',
       'Each town has its soul: Amalfi\'s maritime grandeur, Positano\'s pastel cascade, Ravello\'s lofty gardens, Praiano\'s quiet authenticity. Boats zip between them, revealing sea caves, hidden beaches, and the silhouette of the coast glowing at sunset. This is la dolce vita at its most photogenic — but also a place of real communities, fishing traditions, and agriculture clinging to impossibly steep slopes.',
@@ -231,7 +231,7 @@ export const DESTINATION_DETAILS: DestinationDetail[] = [
     id: 'cinque-terre',
     name: 'Cinque Terre',
     tagline: 'Colorful Seaside Villages',
-    heroImage: '/assets/images/cinque-terre.jpg',
+    heroImage: '/images/italy/destinations/cinque-terre/cinque-terre-manarola.jpg',
     about: [
       'Five centuries-old fishing villages cling to the Ligurian coast — Monterosso, Vernazza, Corniglia, Manarola, Riomaggiore — connected by trails, trains, and boats, but no cars. Terraced vineyards cascade down to the sea, dry-stone walls stitch the hillsides, and pastel houses cluster around tiny harbors. It\'s a UNESCO landscape shaped by human persistence against gravity.',
       'Each village has its character: Monterosso\'s sandy beach and resort feel, Vernazza\'s perfect harbor and castle, Corniglia\'s cliff-top perch (100m up, no direct sea access), Manarola\'s wine-scientist vibe and lovers\' walk, Riomaggiore\'s steep alleys and dramatic railway arrival. The Sentiero Azzurro trail links them all, offering views that define the Italian Riviera.',
@@ -247,7 +247,7 @@ export const DESTINATION_DETAILS: DestinationDetail[] = [
     food: [
       { name: 'Trofie al Pesto', image: '/assets/images/trofie-pesto.jpg', description: 'Short twisted pasta with Genovese pesto — basil, pine nuts, Parmigiano, Pecorino, garlic, and Ligurian olive oil.' },
       { name: 'Anchovies (Acciughe)', image: '/assets/images/anchovies.jpg', description: 'Fresh or salt-cured anchovies from the Ligurian Sea — marinated, fried, or in torta di acciughe with potatoes and onions.' },
-      { name: 'Farinata', image: '/assets/images/farinata.jpg', description: 'Chickpea flour flatbread baked in wood ovens — crisp edges, creamy center, best eaten hot with black pepper.' }
+      { name: 'Farinata', image: '/images/italy/food/farinata.jpg', description: 'Chickpea flour flatbread baked in wood ovens — crisp edges, creamy center, best eaten hot with black pepper.' }
     ],
     neighborhoods: [
       { name: 'Vernazza', description: 'The jewel — car-free harbor, castle ruins, cliffside cemetery, and the most complete village experience.' },

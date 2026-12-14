@@ -1,0 +1,138 @@
+<section class="dest-hero" aria-labelledby="italy-destinations-title">
+  <img
+    class="dest-hero__image"
+    appItalySafeImage
+    fallbackLabel="Cinque Terre"
+    src="/images/italy/destinations/cinque-terre/cinque-terre-manarola.jpg"
+    alt=""
+    loading="eager"
+    fetchpriority="high"
+  />
+  <div class="dest-hero__overlay" aria-hidden="true"></div>
+  <div class="dest-hero__content">
+    <p class="hero-eyebrow">
+      <span class="tricolor" aria-hidden="true"></span>
+      Esplora l’Italia
+    </p>
+    <h1 id="italy-destinations-title">Destinations across Italy</h1>
+    <p>
+      Six places that show the range of the country: imperial cities, lagoon streets, Renaissance
+      squares, a fashion capital, a dramatic coast and a string of cliffside villages.
+    </p>
+  </div>
+</section>
+
+<section class="dest-body" appRevealOnScroll aria-label="Italy destination list">
+  <div class="dest-toolbar reveal-item">
+    <div class="dest-filters" role="group" aria-label="Filter destinations by region">
+      <button
+        type="button"
+        [class.active]="selectedRegion() === 'all'"
+        [attr.aria-pressed]="selectedRegion() === 'all'"
+        (click)="selectRegion('all')"
+      >
+        All regions
+      </button>
+      @for (region of regions; track region) {
+        <button
+          type="button"
+          [class.active]="selectedRegion() === region"
+          [attr.aria-pressed]="selectedRegion() === region"
+          (click)="selectRegion(region)"
+        >
+          {{ region }}
+        </button>
+      }
+    </div>
+
+    <div class="dest-controls">
+      <label for="dest-search">Search</label>
+      <input
+        id="dest-search"
+        type="search"
+        placeholder="Search destinations…"
+        [value]="searchQuery()"
+        (input)="setSearch($any($event.target).value)"
+      />
+
+      <label for="dest-sort">Sort by</label>
+      <select
+        id="dest-sort"
+        [value]="sortOption()"
+        (change)="setSort($any($event.target).value)"
+      >
+        @for (option of sortOptions; track option.value) {
+          <option [value]="option.value">{{ option.label }}</option>
+        }
+      </select>
+
+      <output class="dest-count" aria-live="polite">
+        {{ filteredDestinations().length }} of {{ destinations.length }} destinations
+      </output>
+
+      @if (hasActiveFilters()) {
+        <button type="button" class="dest-reset" (click)="resetFilters()">Reset filters</button>
+      }
+    </div>
+  </div>
+
+  @if (filteredDestinations().length === 0) {
+    <div class="dest-empty">
+      <p class="dest-empty__icon" aria-hidden="true">⌕</p>
+      <h2>No destinations found</h2>
+      <p>Try another search or region to see more of Italy.</p>
+      <button type="button" class="dest-reset" (click)="resetFilters()">Clear filters</button>
+    </div>
+  } @else {
+    <div class="dest-grid">
+      @for (destination of filteredDestinations(); track destination.id; let i = $index) {
+        <article class="dest-card reveal-item" [style.--item-delay]="i * 60 + 'ms'">
+          <a
+            class="dest-card__media"
+            [routerLink]="['/italy/destinations', destination.id]"
+            [attr.aria-label]="'View ' + destination.name + ' details'"
+          >
+            <img
+              appItalySafeImage
+              [fallbackLabel]="destination.name"
+              [src]="destination.heroImage"
+              [alt]="destination.name"
+              loading="lazy"
+            />
+            <span class="dest-card__region">{{ destination.region }}</span>
+          </a>
+          <div class="dest-card__body">
+            <p class="card-tag">{{ destination.tagline }}</p>
+            <h2>
+              <a [routerLink]="['/italy/destinations', destination.id]">
+                {{ destination.name }}
+              </a>
+            </h2>
+            <p class="dest-card__desc">{{ shortDescription(destination) }}</p>
+            <dl class="dest-card__facts">
+              <div>
+                <dt>Landmarks</dt>
+                <dd>{{ destination.landmarks.slice(0, 3).join(' · ') }}</dd>
+              </div>
+              <div>
+                <dt>Try</dt>
+                <dd>{{ destination.dishes.slice(0, 3).join(' · ') }}</dd>
+              </div>
+              <div>
+                <dt>Best time</dt>
+                <dd>{{ destination.bestTimeToVisit }}</dd>
+              </div>
+              <div>
+                <dt>Suggested stay</dt>
+                <dd>{{ destination.recommendedDuration }}</dd>
+              </div>
+            </dl>
+            <a class="dest-card__cta" [routerLink]="['/italy/destinations', destination.id]">
+              View destination <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        </article>
+      }
+    </div>
+  }
+</section>

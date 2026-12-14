@@ -1,0 +1,128 @@
+<section class="exp-hero" aria-labelledby="italy-experiences-title">
+  <img
+    class="exp-hero__image"
+    appItalySafeImage
+    fallbackLabel="Amalfi Coast"
+    src="/images/italy/experiences/coast-beaches.jpg"
+    alt=""
+    loading="eager"
+    fetchpriority="high"
+  />
+  <div class="exp-hero__overlay" aria-hidden="true"></div>
+  <div class="exp-hero__content">
+    <p class="hero-eyebrow">
+      <span class="tricolor" aria-hidden="true"></span>
+      Esperienze italiane
+    </p>
+    <h1 id="italy-experiences-title">Experiences across Italy</h1>
+    <p>
+      Food, art, coast and mountains, plus the practical guides that tie them together. Choose a
+      theme or a specific experience and open its full page.
+    </p>
+  </div>
+</section>
+
+<section class="exp-body" appRevealOnScroll aria-label="Italy experience list">
+  <div class="exp-toolbar reveal-item">
+    <div class="exp-filters" role="group" aria-label="Filter experiences by category">
+      @for (category of categories; track category.value) {
+        <button
+          type="button"
+          [class.active]="selectedCategory() === category.value"
+          [attr.aria-pressed]="selectedCategory() === category.value"
+          (click)="selectCategory(category.value)"
+        >
+          {{ category.label }}
+        </button>
+      }
+    </div>
+
+    <div class="exp-controls">
+      <label for="exp-search">Search</label>
+      <input
+        id="exp-search"
+        type="search"
+        placeholder="Search experiences…"
+        [value]="searchQuery()"
+        (input)="setSearch($any($event.target).value)"
+      />
+
+      <label for="exp-sort">Sort by</label>
+      <select
+        id="exp-sort"
+        [value]="sortOption()"
+        (change)="setSort($any($event.target).value)"
+      >
+        @for (option of sortOptions; track option.value) {
+          <option [value]="option.value">{{ option.label }}</option>
+        }
+      </select>
+
+      <output class="exp-count" aria-live="polite">
+        {{ filteredExperiences().length }} of {{ experiences.length }} experiences
+      </output>
+
+      @if (hasActiveFilters()) {
+        <button type="button" class="exp-reset" (click)="resetFilters()">Reset filters</button>
+      }
+    </div>
+  </div>
+
+  @if (filteredExperiences().length === 0) {
+    <div class="exp-empty">
+      <p class="exp-empty__icon" aria-hidden="true">⌕</p>
+      <h2>No experiences found</h2>
+      <p>Try another search or category to see more of Italy.</p>
+      <button type="button" class="exp-reset" (click)="resetFilters()">Clear filters</button>
+    </div>
+  } @else {
+    <div class="exp-grid">
+      @for (experience of filteredExperiences(); track experience.id; let i = $index) {
+        <article class="exp-card reveal-item" [style.--item-delay]="i * 50 + 'ms'">
+          <a
+            class="exp-card__media"
+            [routerLink]="['/italy/experiences', experience.id]"
+            [attr.aria-label]="'View ' + experience.title + ' details'"
+          >
+            <img
+              appItalySafeImage
+              [fallbackLabel]="experience.title"
+              [src]="experience.heroImage"
+              [alt]="experience.title"
+              loading="lazy"
+            />
+            <span class="exp-card__category">{{ categoryLabel(experience) }}</span>
+            @if (experience.kind === 'guide') {
+              <span class="exp-card__kind">Guide</span>
+            }
+          </a>
+          <div class="exp-card__body">
+            <h2>
+              <a [routerLink]="['/italy/experiences', experience.id]">
+                {{ experience.title }}
+              </a>
+            </h2>
+            <p class="exp-card__desc">{{ experience.description }}</p>
+            <ul class="exp-card__meta">
+              @if (experience.location) {
+                <li>{{ experience.location }}</li>
+              }
+              @if (experience.duration) {
+                <li>{{ experience.duration }}</li>
+              }
+              @if (experience.bestTime) {
+                <li>{{ experience.bestTime }}</li>
+              }
+              @if (experience.difficulty) {
+                <li>{{ experience.difficulty }}</li>
+              }
+            </ul>
+            <a class="exp-card__cta" [routerLink]="['/italy/experiences', experience.id]">
+              Explore experience <span aria-hidden="true">→</span>
+            </a>
+          </div>
+        </article>
+      }
+    </div>
+  }
+</section>

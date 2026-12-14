@@ -24,41 +24,7 @@ export const routes: Routes = [
   },
   {
     path: 'italy',
-    loadComponent: () => import('./layout/layout.component').then((m) => m.LayoutComponent),
-    children: [
-      {
-        path: '',
-        loadComponent: () => import('./pages/home/home.component').then((m) => m.HomeComponent),
-      },
-      {
-        path: 'destinations',
-        loadComponent: () => import('./pages/destinations/destinations.component').then((m) => m.DestinationsComponent),
-      },
-      {
-        path: 'destinations/:id',
-        loadComponent: () => import('./features/italy/components/destination-detail/destination-detail.component').then((m) => m.DestinationDetailComponent),
-      },
-      {
-        path: 'experiences',
-        loadComponent: () => import('./pages/experiences/experiences.component').then((m) => m.ExperiencesComponent),
-      },
-      {
-        path: 'experiences/:id',
-        loadComponent: () => import('./features/italy/components/experience-detail/experience-detail.component').then((m) => m.ExperienceDetailComponent),
-      },
-      {
-        path: 'plan-your-trip',
-        loadComponent: () => import('./pages/plan-your-trip/plan-your-trip.component').then((m) => m.PlanYourTripComponent),
-      },
-      {
-        path: 'about',
-        loadComponent: () => import('./pages/about/about.component').then((m) => m.AboutComponent),
-      },
-      {
-        path: 'favorites',
-        loadComponent: () => import('./pages/favorites/favorites.component').then((m) => m.FavoritesComponent),
-      },
-    ],
+    loadChildren: () => import('./features/italy/italy.routes').then((m) => m.ITALY_ROUTES),
   },
   { path: 'destinations', redirectTo: 'italy/destinations', pathMatch: 'full' },
   { path: 'destination', redirectTo: 'italy/destinations', pathMatch: 'full' },

@@ -1,65 +1,139 @@
-import { Component, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { map } from 'rxjs';
 import { HeroSectionComponent } from '../../../../shared/components/hero-section/hero-section.component';
-import { CountryService } from '../../../../core/services/country.service';
+import { FavoriteButtonComponent } from '../../../../shared/components/favorite-button/favorite-button.component';
+import { RevealOnScrollDirective } from '../../../../shared/directives/reveal-on-scroll.directive';
+import { ItalySafeImageDirective } from '../safe-image/italy-safe-image.directive';
+import { ItalyTripPlanService } from '../../core/services/italy-trip-plan.service';
+import { DestinationDetail, getDestinationDetail } from '../../data/destination-details.data';
 import {
-  ExperienceDetail,
   ExperienceCategory,
-  getExperienceDetail
+  getExperienceCategoryLabel,
+  getExperienceDetail,
+  getNextExperienceId,
+  getPreviousExperienceId,
+  getRelatedExperiences,
 } from '../../data/experience-details.data';
-import {
-  SPAIN_EXPERIENCE_DETAILS,
-  getExperienceDetail as getSpainExperienceDetail
-} from '../../../spain/data/experience-details.data';
 
 @Component({
   selector: 'app-experience-detail',
   standalone: true,
-  imports: [CommonModule, HeroSectionComponent, RouterLink],
+  imports: [
+    HeroSectionComponent,
+    RouterLink,
+    ItalySafeImageDirective,
+    FavoriteButtonComponent,
+    RevealOnScrollDirective,
+  ],
   templateUrl: './experience-detail.component.html',
-  styleUrl: './experience-detail.component.css'
+  styleUrl: './experience-detail.component.css',
 })
 export class ExperienceDetailComponent {
-  private route = inject(ActivatedRoute);
-  private countryService = inject(CountryService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly tripPlan = inject(ItalyTripPlanService);
 
-  isSpain = this.countryService.currentCountry() === 'spain';
+  private readonly id = toSignal(
+    this.route.paramMap.pipe(map((params) => params.get('id') ?? '')),
+    { initialValue: this.route.snapshot.paramMap.get('id') ?? '' },
+  );
 
-  experience = signal<ExperienceDetail | (typeof SPAIN_EXPERIENCE_DETAILS)[number] | null>(null);
-  notFound = signal(false);
+  readonly experience = computed(() => getExperienceDetail(this.id()));
+  readonly notFound = computed(() => !this.experience());
 
-  ngOnInit(): void {
-    const id = this.route.snapshot.paramMap.get('id');
-    if (id) {
-      const detail = this.isSpain ? getSpainExperienceDetail(id) : getExperienceDetail(id);
-      if (detail) {
-        this.experience.set(detail);
-      } else {
-        this.notFound.set(true);
+  readonly relatedExperiences = computed(() => getRelatedExperiences(this.id()));
+
+  readonly relatedDestinations = computed(() => {
+    const experience = this.experience();
+    const ids = experience?.relatedDestinationIds?.length
+      ? experience.relatedDestinationIds
+      : (experience?.whereToTry.map((item) => item.destinationId) ?? []);
+    return [...new Set(ids)]
+      .map((destinationId) => getDestinationDetail(destinationId))
+      .filter((destination): destination is DestinationDetail => destination !== undefined);
+  });
+
+  readonly previousId = computed(() => getPreviousExperienceId(this.id()));
+  readonly nextId = computed(() => getNextExperienceId(this.id()));
+  readonly previousTitle = computed(() => {
+    const id = this.previousId();
+    return id ? getExperienceDetail(id)?.title : undefined;
+  });
+  readonly nextTitle = computed(() => {
+    const id = this.nextId();
+    return id ? getExperienceDetail(id)?.title : undefined;
+  });
+
+  readonly shareData = computed(() => {
+    const experience = this.experience();
+    if (!experience) return null;
+    return {
+      title: experience.title,
+      text: experience.description,
+      url: typeof window !== 'undefined' ? window.location.href : '',
+    };
+  });
+
+  readonly shareCopied = signal(false);
+  readonly shareError = signal('');
+  readonly tripAdded = signal(false);
+
+  readonly isExperienceInTrip = computed(() => {
+    const experience = this.experience();
+    return experience ? this.tripPlan.isExperienceInTrip(experience.id) : false;
+  });
+
+  addToTrip(): void {
+    const experience = this.experience();
+    if (!experience || this.isExperienceInTrip()) return;
+    this.tripPlan.addExperience({
+      id: experience.id,
+      title: experience.title,
+      category: experience.category,
+      heroImage: experience.heroImage,
+      description: experience.description,
+    });
+    this.tripAdded.set(true);
+    setTimeout(() => this.tripAdded.set(false), 2000);
+  }
+
+  async share(): Promise<void> {
+    const data = this.shareData();
+    if (!data) return;
+
+    this.shareError.set('');
+
+    if (typeof navigator !== 'undefined' && typeof (navigator as any).share === 'function') {
+      try {
+        await (navigator as any).share(data);
+        return;
+      } catch (err: any) {
+        if (err.name === 'AbortError') {
+          return;
+        }
+      }
+    }
+
+    if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        await navigator.clipboard.writeText(data.url);
+        this.shareCopied.set(true);
+        setTimeout(() => this.shareCopied.set(false), 2000);
+        return;
+      } catch {
+        this.shareError.set('Unable to copy link. Please copy the URL manually.');
       }
     } else {
-      this.notFound.set(true);
+      this.shareError.set('Sharing is not supported on this device.');
     }
   }
 
+  categoryLabel(category: ExperienceCategory): string {
+    return getExperienceCategoryLabel(category);
+  }
+
   backRoute(path: string): string {
-    const prefix = this.isSpain ? '/spain' : '';
-    return prefix + path;
-  }
-
-  getCategoryLabel(category: ExperienceCategory | 'all'): string {
-    const labels: Record<ExperienceCategory | 'all', string> = {
-      'food-wine': 'Food & Wine',
-      'art-culture': 'Art & Culture',
-      'coast-beaches': 'Coast & Beaches',
-      'mountains-lakes': 'Mountains & Lakes',
-      'all': 'All'
-    };
-    return labels[category] || category;
-  }
-
-  trackByName(index: number, item: { name: string }): string {
-    return item.name;
+    return `/italy${path}`;
   }
 }

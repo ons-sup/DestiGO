@@ -3,7 +3,7 @@
     <div class="not-found-content">
       <h1>Destination Not Found</h1>
       <p>Sorry, we couldn't find a destination with that ID.</p>
-      <a routerLink="/italy/destinations" class="back-link">← Back to Destinations</a>
+      <a [routerLink]="['/italy/destinations']">← Back to Destinations</a>
     </div>
   </section>
 } @else if (destination(); as dest) {
@@ -14,28 +14,96 @@
     [titleAccent]="' '"
     [subtitle]="' '"
     [imageSrc]="dest.heroImage"
-  />
+  ></app-hero-section>
 
-  <main class="detail-main">
-    <div class="detail-header">
-      <div class="header-content">
-        <h2>{{ dest.name }}</h2>
-        <p class="tagline">{{ dest.tagline }}</p>
-      </div>
-      <div class="header-actions">
-        <app-favorite-button
-          [destinationId]="dest.id"
-          [ariaLabel]="'Add ' + dest.name + ' to favorites'"
-          size="large"
-        />
-        <a routerLink="/italy/destinations" class="back-link" aria-label="Back to destinations">← Destinations</a>
-      </div>
-    </div>
+  <article class="detail">
+    <nav class="detail__breadcrumb" aria-label="Breadcrumb">
+      <a routerLink="/italy">Italy</a>
+      <span aria-hidden="true">/</span>
+      <a routerLink="/italy/destinations">Destinations</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{{ dest.name }}</span>
+    </nav>
 
-    <section class="detail-section about-section" aria-labelledby="about-heading">
+    <header class="detail__header">
+      <div class="detail__intro">
+        <div class="detail__actions">
+          <app-favorite-button
+            [destinationId]="dest.id"
+            [ariaLabel]="'Add ' + dest.name + ' to favorites'"
+            size="large"
+          />
+          <button
+            class="detail-share"
+            type="button"
+            (click)="share()"
+            [attr.aria-label]="'Share ' + dest.name"
+            [title]="'Share ' + dest.name"
+          >
+            <span class="detail-share-icon">↗</span>
+            <span class="detail-share-label">Share</span>
+          </button>
+          <button
+            type="button"
+            class="detail-share"
+            (click)="addToTrip()"
+            [disabled]="isDestinationInTrip()"
+            [attr.aria-label]="
+              isDestinationInTrip()
+                ? dest.name + ' is already in my trip'
+                : 'Add ' + dest.name + ' to my trip'
+            "
+          >
+            <span class="detail-share-icon">{{ isDestinationInTrip() ? '✓' : '+' }}</span>
+            <span class="detail-share-label">
+              {{ isDestinationInTrip() ? 'Added to My Trip' : 'Add to My Trip' }}
+            </span>
+          </button>
+          <a class="detail-share" routerLink="/italy/plan-your-trip">
+            <span class="detail-share-icon">🗺</span>
+            <span class="detail-share-label">View My Trip Plan</span>
+          </a>
+        </div>
+        @if (tripAdded()) {
+          <div class="share-copied" role="status">
+            <span class="share-copied-icon">✓</span>
+            <span class="share-copied-text">{{ dest.name }} was added to your trip plan.</span>
+          </div>
+        }
+        @if (shareCopied()) {
+          <div class="share-copied" role="status">
+            <span class="share-copied-icon">✓</span>
+            <span class="share-copied-text">Link copied!</span>
+          </div>
+        }
+        @if (shareError()) {
+          <div class="share-error" role="alert">{{ shareError() }}</div>
+        }
+      </div>
+
+      <dl class="detail__facts">
+        <div>
+          <dt>Region</dt>
+          <dd>{{ region() }}</dd>
+        </div>
+        <div>
+          <dt>Best time to visit</dt>
+          <dd>{{ dest.goodToKnow.bestTimeToVisit }}</dd>
+        </div>
+        <div>
+          <dt>Suggested stay</dt>
+          <dd>{{ dest.goodToKnow.recommendedStay }}</dd>
+        </div>
+      </dl>
+    </header>
+
+    <section class="detail-section about-section" aria-labelledby="about-heading" appRevealOnScroll>
       <div class="section-container">
-        <h2 id="about-heading">About</h2>
-        <div class="about-content">
+        <div class="section-heading">
+          <p class="section-eyebrow">The place</p>
+          <h2 id="about-heading">About {{ dest.name }}</h2>
+        </div>
+        <div class="section-content">
           @for (paragraph of dest.about; track $index) {
             <p>{{ paragraph }}</p>
           }
@@ -43,40 +111,54 @@
       </div>
     </section>
 
-    <section class="detail-section famous-places-section" aria-labelledby="famous-heading">
+    <section class="detail-section places-section" aria-labelledby="places-heading" appRevealOnScroll>
       <div class="section-container">
-        <h2 id="famous-heading">Famous Places to See</h2>
+        <div class="section-heading">
+          <p class="section-eyebrow">Don’t miss</p>
+          <h2 id="places-heading">Famous places to see</h2>
+        </div>
         <div class="places-grid">
-          @for (place of dest.famousPlaces; track place.name) {
-            <article class="place-card">
-              <div class="place-image-wrapper">
+          @for (place of dest.famousPlaces; track place.name; let i = $index) {
+            <article class="place-card reveal-item" [class.place-card--featured]="i === 0">
+              <figure class="place-image-wrapper">
                 @if (place.image) {
-                  <img [src]="place.image" [alt]="place.name" loading="lazy">
-                } @else {
-                  <div class="image-placeholder" aria-hidden="true">{{ place.name }}</div>
+                  <img
+                    appItalySafeImage
+                    [fallbackLabel]="place.name"
+                    [src]="place.image"
+                    [alt]="place.name"
+                    loading="lazy"
+                  />
                 }
-              </div>
-              <div class="place-info">
-                <h3>{{ place.name }}</h3>
-                <p>{{ place.description }}</p>
-              </div>
+                <figcaption class="place-info">
+                  <h3>{{ place.name }}</h3>
+                  <p>{{ place.description }}</p>
+                </figcaption>
+              </figure>
             </article>
           }
         </div>
       </div>
     </section>
 
-    <section class="detail-section food-section" aria-labelledby="food-heading">
+    <section class="detail-section food-section" aria-labelledby="food-heading" appRevealOnScroll>
       <div class="section-container">
-        <h2 id="food-heading">What to Eat</h2>
+        <div class="section-heading">
+          <p class="section-eyebrow">At the table</p>
+          <h2 id="food-heading">What to eat</h2>
+        </div>
         <div class="food-grid">
           @for (item of dest.food; track item.name) {
-            <article class="food-card">
+            <article class="food-card reveal-item">
               <div class="food-image-wrapper">
                 @if (item.image) {
-                  <img [src]="item.image" [alt]="item.name" loading="lazy">
-                } @else {
-                  <div class="image-placeholder" aria-hidden="true">{{ item.name }}</div>
+                  <img
+                    appItalySafeImage
+                    [fallbackLabel]="item.name"
+                    [src]="item.image"
+                    [alt]="item.name"
+                    loading="lazy"
+                  />
                 }
               </div>
               <div class="food-info">
@@ -89,13 +171,19 @@
       </div>
     </section>
 
-    <section class="detail-section neighborhoods-section" aria-labelledby="neighborhoods-heading">
+    <section class="detail-section neighborhoods-section" aria-labelledby="neighborhoods-heading" appRevealOnScroll>
       <div class="section-container">
-        <h2 id="neighborhoods-heading">Where to Eat and Stay</h2>
-        <p class="section-intro">Authentic neighborhoods for dining, aperitivo, and local atmosphere — no restaurant names or ratings, just the areas locals love.</p>
+        <div class="section-heading">
+          <p class="section-eyebrow">Where to stay</p>
+          <h2 id="neighborhoods-heading">Neighbourhoods to know</h2>
+        </div>
+        <p class="section-intro">
+          Authentic neighbourhoods for dining, aperitivo and local atmosphere — no restaurant
+          names or ratings, just the areas locals love.
+        </p>
         <div class="neighborhoods-grid">
           @for (hood of dest.neighborhoods; track hood.name) {
-            <article class="neighborhood-card">
+            <article class="neighborhood-card reveal-item">
               <h3>{{ hood.name }}</h3>
               <p>{{ hood.description }}</p>
             </article>
@@ -104,29 +192,67 @@
       </div>
     </section>
 
-    <section class="detail-section good-to-know-section" aria-labelledby="tips-heading">
+    <section class="detail-section good-to-know-section" aria-labelledby="tips-heading" appRevealOnScroll>
       <div class="section-container">
-        <h2 id="tips-heading">Good to Know</h2>
+        <div class="section-heading">
+          <p class="section-eyebrow">Before you go</p>
+          <h2 id="tips-heading">Good to know</h2>
+        </div>
         <div class="tips-grid">
-          <div class="tip-card">
-            <h3>Best Time to Visit</h3>
+          <div class="tip-card reveal-item">
+            <h3>Best time to visit</h3>
             <p>{{ dest.goodToKnow.bestTimeToVisit }}</p>
           </div>
-          <div class="tip-card">
-            <h3>Recommended Stay</h3>
+          <div class="tip-card reveal-item">
+            <h3>Recommended stay</h3>
             <p>{{ dest.goodToKnow.recommendedStay }}</p>
           </div>
         </div>
-        <div class="tips-list">
-          <h3>Tips</h3>
+        <div class="tips-list reveal-item">
+          <h3>Practical tips</h3>
           <ul>
             @for (tip of dest.goodToKnow.tips; track $index) {
-              <li>{{ tip }}</li>
+              <li>
+                <span aria-hidden="true">✓</span>
+                <p>{{ tip }}</p>
+              </li>
             }
           </ul>
         </div>
       </div>
     </section>
+
+    @if (relatedExperiences().length > 0) {
+      <section
+        class="detail-section related-experiences-section"
+        aria-labelledby="related-exp-heading"
+        appRevealOnScroll
+      >
+        <div class="section-container">
+          <div class="section-heading">
+            <p class="section-eyebrow">Keep exploring</p>
+            <h2 id="related-exp-heading">Related experiences</h2>
+          </div>
+          <div class="related-exp-grid">
+            @for (exp of relatedExperiences(); track exp.id) {
+              <a class="related-exp-card reveal-item" [routerLink]="['/italy/experiences', exp.id]">
+                <img
+                  appItalySafeImage
+                  [fallbackLabel]="exp.title"
+                  [src]="exp.heroImage"
+                  [alt]="exp.title"
+                  loading="lazy"
+                />
+                <div class="related-exp-card__body">
+                  <h3>{{ exp.title }}</h3>
+                  <p>{{ exp.description }}</p>
+                </div>
+              </a>
+            }
+          </div>
+        </div>
+      </section>
+    }
 
     <nav class="detail-nav" aria-label="Previous and next destinations">
       @if (previousId() || nextId()) {
@@ -150,5 +276,5 @@
         </div>
       }
     </nav>
-  </main>
+  </article>
 }
