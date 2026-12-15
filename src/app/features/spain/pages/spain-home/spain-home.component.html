@@ -52,6 +52,41 @@
   <a class="section-link" routerLink="/spain/destinations">Explore all destinations <span aria-hidden="true">→</span></a>
 </section>
 
+<section class="regions" aria-labelledby="regions-title" appRevealOnScroll>
+  <div class="regions__inner">
+    <div class="regions__header">
+      <p class="eyebrow reveal-item" style="--item-delay:40ms">Go by region</p>
+      <h2 id="regions-title" class="regions__heading reveal-item" style="--item-delay:100ms">
+        Discover Spain by region
+      </h2>
+      <p class="regions__subtitle reveal-item" style="--item-delay:160ms">
+        Different rhythms, landscapes and kitchens, from the capital to the islands.
+      </p>
+    </div>
+    <div class="regions__grid">
+      @for (region of regions; track region.name; let i = $index) {
+        <article class="regions__card reveal-item" [style.--item-delay]="i * 60 + 'ms'">
+          <h3>{{ region.name }}</h3>
+          <p class="regions__count">
+            {{ region.destinations.length }} destination{{
+              region.destinations.length > 1 ? 's' : ''
+            }}
+          </p>
+          <ul>
+            @for (destination of region.destinations; track destination.id) {
+              <li>
+                <a [routerLink]="['/spain/destinations', destination.id]">
+                  {{ destination.name }} <span aria-hidden="true">→</span>
+                </a>
+              </li>
+            }
+          </ul>
+        </article>
+      }
+    </div>
+  </div>
+</section>
+
 <section class="experiences" aria-labelledby="experiences-title" appRevealOnScroll>
   <div class="experiences__wrapper">
     <div class="experiences__text">
@@ -62,17 +97,27 @@
       <p class="experiences__body reveal-item" style="--item-delay:160ms">
         From gastronomy to art, through history and nature, Spain is lived through its vibrant traditions.
       </p>
-      <ul class="experiences__list">
+      <div class="experiences__cards">
         @for (experience of featuredExperiences; track experience.id; let i = $index) {
-          <li class="reveal-item" [style.--item-delay]="(220 + i * 60) + 'ms'"
-              [routerLink]="['/spain/experiences', experience.id]"
-              style="cursor: pointer;">
-            <span class="experiences__cat">{{ experience.category }}</span>
-            <strong>{{ experience.title }}</strong>
-            <span class="experiences__desc">{{ experience.description }}</span>
-          </li>
+          <a
+            class="experience-mini reveal-item"
+            [style.--item-delay]="(220 + i * 60) + 'ms'"
+            [routerLink]="['/spain/experiences', experience.id]"
+          >
+            <app-spain-safe-image
+              class="experience-mini__image"
+              [src]="experience.image"
+              [alt]="experience.title"
+              loading="lazy"
+            />
+            <div class="experience-mini__body">
+              <span class="experiences__cat">{{ experience.category }}</span>
+              <strong>{{ experience.title }}</strong>
+              <span class="experiences__desc">{{ experience.description }}</span>
+            </div>
+          </a>
         }
-      </ul>
+      </div>
       <a class="section-link" routerLink="/spain/experiences">Explore all experiences <span aria-hidden="true">→</span></a>
     </div>
     <figure class="experiences__figure reveal-item" style="--item-delay:180ms">
@@ -92,9 +137,8 @@
     <h2 id="culture-title" class="reveal-item" style="--item-delay:40ms">Culture & Traditions</h2>
     <div class="culture__grid">
       @for (note of cultureNotes; track note.id; let i = $index) {
-        <article class="culture__card reveal-item" [style.--item-delay]="(100 + i * 80) + 'ms'"
-                 [routerLink]="['/spain/destinations', cultureDestination(note.id)]"
-                 style="cursor: pointer;">
+        <a class="culture__card reveal-item" [style.--item-delay]="(100 + i * 80) + 'ms'"
+           [routerLink]="['/spain/destinations', cultureDestination(note.id)]">
           <app-spain-safe-image
             class="culture__image"
             [src]="note.image"
@@ -105,9 +149,12 @@
             <h3>{{ note.title }}</h3>
             <p>{{ note.body }}</p>
           </div>
-        </article>
+        </a>
       }
     </div>
+    <a class="section-link" routerLink="/spain/discover">
+      Explore food, wine &amp; culture <span aria-hidden="true">→</span>
+    </a>
   </div>
 </section>
 

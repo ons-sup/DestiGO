@@ -1,0 +1,171 @@
+@if (notFound()) {
+  <section class="disc-missing">
+    <h1>Discovery not found</h1>
+    <p>This Spain discovery page is not available.</p>
+    <a routerLink="/spain/discover">← Back to Discover Spain</a>
+  </section>
+} @else if (discovery(); as item) {
+  <article
+    class="disc-detail"
+    [class.disc-detail--wine]="item.category === 'wine'"
+    [class.disc-detail--food]="item.category === 'food'"
+    [class.disc-detail--art]="item.category === 'art'"
+    [class.disc-detail--culture]="item.category === 'culture'"
+  >
+    <header class="disc-hero">
+      <app-spain-safe-image
+        class="disc-hero__img"
+        [src]="item.heroImage"
+        [alt]="item.title"
+        [title]="item.title"
+        loading="eager"
+        fetchpriority="high"
+      />
+      <div class="disc-hero__overlay"></div>
+      <div class="disc-hero__content">
+        <p class="disc-hero__eyebrow">{{ categoryLabel(item.category) }}</p>
+        <h1>{{ item.title }}</h1>
+        <p class="disc-hero__sub">{{ item.subtitle }}</p>
+      </div>
+    </header>
+
+    <nav class="disc-breadcrumb" aria-label="Breadcrumb">
+      <a routerLink="/spain">Spain</a>
+      <span aria-hidden="true">/</span>
+      <a routerLink="/spain/discover">Discover</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">{{ item.title }}</span>
+    </nav>
+
+    <div class="disc-detail__body">
+      <div class="disc-actions">
+        <app-favorite-button
+          [destinationId]="item.id"
+          [ariaLabel]="'Add ' + item.title + ' to favorites'"
+          size="large"
+        />
+        <button class="disc-share" type="button" (click)="share()">
+          <span aria-hidden="true">↗</span> Share
+        </button>
+        <a class="disc-share" routerLink="/spain/plan-your-trip">Plan your trip</a>
+      </div>
+
+      @if (shareCopied()) {
+        <div class="disc-feedback" role="status">Link copied!</div>
+      }
+      @if (shareError()) {
+        <div class="disc-feedback disc-feedback--error" role="alert">{{ shareError() }}</div>
+      }
+
+      <p class="disc-lead">{{ item.description }}</p>
+
+      <div class="disc-gallery" [class.disc-gallery--single]="gallery().length === 1">
+        @for (image of gallery(); track image.image; let i = $index) {
+          <figure class="disc-gallery__item" [class.disc-gallery__item--wide]="i === 0">
+            <app-spain-safe-image [src]="image.image" [alt]="image.alt" loading="lazy" />
+            <figcaption>{{ image.alt }}</figcaption>
+          </figure>
+        }
+      </div>
+
+      <section class="disc-section" appRevealOnScroll>
+        <h2>Why it matters</h2>
+        @for (paragraph of item.body; track $index) {
+          <p>{{ paragraph }}</p>
+        }
+      </section>
+
+      @if (item.highlights.length) {
+        <section class="disc-section" appRevealOnScroll>
+          <h2>Highlights</h2>
+          <ul class="disc-highlights">
+            @for (highlight of item.highlights; track highlight) {
+              <li>{{ highlight }}</li>
+            }
+          </ul>
+        </section>
+      }
+
+      <section class="disc-section" appRevealOnScroll>
+        <h2>Practical information</h2>
+        <dl class="disc-facts">
+          @for (fact of item.practical; track fact.label) {
+            <div>
+              <dt>{{ fact.label }}</dt>
+              <dd>{{ fact.value }}</dd>
+            </div>
+          }
+        </dl>
+      </section>
+
+      @if (relatedDestinations().length) {
+        <section class="disc-section" appRevealOnScroll>
+          <h2>Related destinations</h2>
+          <div class="disc-strip">
+            @for (destination of relatedDestinations(); track destination.id) {
+              <a class="disc-strip__card" [routerLink]="['/spain/destinations', destination.id]">
+                <app-spain-safe-image
+                  [src]="destination.image"
+                  [alt]="destination.name"
+                  loading="lazy"
+                />
+                <span>{{ destination.name }} <span aria-hidden="true">→</span></span>
+              </a>
+            }
+          </div>
+        </section>
+      }
+
+      @if (relatedExperiences().length) {
+        <section class="disc-section" appRevealOnScroll>
+          <h2>Related experiences</h2>
+          <div class="disc-strip">
+            @for (experience of relatedExperiences(); track experience.id) {
+              <a class="disc-strip__card" [routerLink]="['/spain/experiences', experience.id]">
+                <app-spain-safe-image
+                  [src]="experience.image"
+                  [alt]="experience.title"
+                  loading="lazy"
+                />
+                <span>{{ experience.title }} <span aria-hidden="true">→</span></span>
+              </a>
+            }
+          </div>
+        </section>
+      }
+
+      @if (relatedDiscoveries().length) {
+        <section class="disc-section" appRevealOnScroll>
+          <h2>Keep discovering</h2>
+          <div class="disc-strip">
+            @for (related of relatedDiscoveries(); track related.id) {
+              <a class="disc-strip__card" [routerLink]="['/spain/discover', related.id]">
+                <app-spain-safe-image
+                  [src]="related.heroImage"
+                  [alt]="related.title"
+                  loading="lazy"
+                />
+                <span>{{ related.title }} <span aria-hidden="true">→</span></span>
+              </a>
+            }
+          </div>
+        </section>
+      }
+
+      <nav class="disc-nav" aria-label="Previous and next discoveries">
+        @if (previous(); as prev) {
+          <a class="disc-nav__link" [routerLink]="['/spain/discover', prev.id]">
+            <span>Previous</span>
+            <strong>{{ prev.title }}</strong>
+          </a>
+        }
+        @if (next(); as next) {
+          <a class="disc-nav__link disc-nav__link--next" [routerLink]="['/spain/discover', next.id]">
+            <span>Next</span>
+            <strong>{{ next.title }}</strong>
+          </a>
+        }
+      </nav>
+    </div>
+  </article>
+}

@@ -1,13 +1,14 @@
 import { Component, computed, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PageHeroComponent } from '../../components/page-hero/page-hero.component';
+import { SPAIN_PAGE_HEROES } from '../../data/spain-page-heroes';
 import { SafeImageComponent } from '../../components/safe-image/safe-image.component';
 import {
-  SPAIN_EXPERIENCES,
   SPAIN_EXPERIENCE_CATEGORIES,
   SpainExperienceCategory,
   getSpainExperienceCategoryLabel,
 } from '../../data/spain-experiences.data';
+import { SPAIN_EXPERIENCE_CATALOG } from '../../data/spain-experience-catalog';
 
 type SortOption = 'name' | 'category' | 'destination';
 
@@ -19,14 +20,14 @@ type SortOption = 'name' | 'category' | 'destination';
   styleUrl: './spain-experiences.component.css',
 })
 export class SpainExperiencesComponent {
-  readonly experiences = SPAIN_EXPERIENCES;
+  readonly experiences = SPAIN_EXPERIENCE_CATALOG;
   readonly categories = SPAIN_EXPERIENCE_CATEGORIES;
   readonly selectedCategory = signal<SpainExperienceCategory | 'all'>('all');
   readonly searchQuery = signal('');
   readonly sortOption = signal<SortOption>('name');
   readonly animKey = signal(0);
 
-  readonly heroImage = SPAIN_EXPERIENCES[0]?.imageUrl ?? '';
+  readonly heroImage = SPAIN_PAGE_HEROES.experiences;
 
   readonly sortOptions: { value: SortOption; label: string }[] = [
     { value: 'name', label: 'Name (A–Z)' },
@@ -34,7 +35,9 @@ export class SpainExperiencesComponent {
     { value: 'destination', label: 'Destination' },
   ];
 
-  readonly featuredExperiences = SPAIN_EXPERIENCES.slice(0, 3);
+  readonly featuredExperiences = SPAIN_EXPERIENCE_CATALOG.filter(
+    (experience) => experience.kind === 'experience',
+  ).slice(0, 3);
 
   selectCategory(value: SpainExperienceCategory | 'all'): void {
     this.selectedCategory.set(value);
@@ -69,7 +72,7 @@ export class SpainExperiencesComponent {
         !query ||
         e.title.toLowerCase().includes(query) ||
         e.description.toLowerCase().includes(query) ||
-        e.relatedDestination.toLowerCase().includes(query);
+        e.location.toLowerCase().includes(query);
       return matchesCategory && matchesQuery;
     });
 
@@ -81,7 +84,7 @@ export class SpainExperiencesComponent {
         return a.category.localeCompare(b.category) || a.title.localeCompare(b.title);
       }
       if (sort === 'destination') {
-        return a.relatedDestination.localeCompare(b.relatedDestination) || a.title.localeCompare(b.title);
+        return a.location.localeCompare(b.location) || a.title.localeCompare(b.title);
       }
       return 0;
     });

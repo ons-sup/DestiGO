@@ -5,6 +5,10 @@
     titleAccent="Spanish Way"
     lead="Go beyond sightseeing with experiences that connect you to Spain's culture, cuisine, landscapes, and history."
     [image]="heroImage"
+    variant="coast"
+    imageAlt="Mediterranean coast of the Costa Brava near Lloret de Mar"
+    ctaText="Plan a Spain trip"
+    ctaRoute="/spain/plan-your-trip"
   />
 
   <div class="es-body">
@@ -22,7 +26,7 @@
           <article class="es-featured-card reveal-item" [style.--i]="i">
             <app-spain-safe-image
               class="es-featured-card__image"
-              [src]="exp.imageUrl"
+              [src]="exp.image"
               [alt]="exp.title"
               loading="lazy"
             />
@@ -30,7 +34,7 @@
             <div class="es-featured-card__body">
               <h3>{{ exp.title }}</h3>
               <p>{{ exp.description }}</p>
-              <span class="es-featured-card__destination">{{ exp.relatedDestination }}</span>
+              <span class="es-featured-card__destination">{{ exp.location }}</span>
             </div>
           </article>
         }
@@ -44,7 +48,7 @@
             {{ filteredExperiences().length }}
           </output>
           <span class="es-count-label">
-            experience{{ filteredExperiences().length !== 1 ? 's' : '' }}
+            experience{{ filteredExperiences().length !== 1 ? 's' : '' }} &amp; guides
           </span>
         </div>
 
@@ -145,14 +149,17 @@
             <div class="es-card__img-wrap">
               <app-spain-safe-image
                 class="es-card__image"
-                [src]="exp.imageUrl"
+                [src]="exp.image"
                 [alt]="exp.title"
                 loading="lazy"
               />
               <span class="es-card__badge">{{ labelFor(exp.category) }}</span>
             </div>
             <div class="es-card__body">
-              <p class="es-card__destination">{{ exp.relatedDestination }}</p>
+              <p class="es-card__destination">{{ exp.location }}</p>
+              @if (exp.kind === 'guide') {
+                <span class="es-card__kind">Category guide</span>
+              }
               <h2>
                 <a class="es-card__title-link" [routerLink]="['/spain/experiences', exp.id]">
                   {{ exp.title }}

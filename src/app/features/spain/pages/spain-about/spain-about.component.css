@@ -92,3 +92,13 @@
     transition: none !important;
   }
 }
+
+.tr-cards:not(.tr-cards--sm) .tr-info-card:first-child {
+  grid-column: span 2;
+}
+
+@media (max-width: 640px) {
+  .tr-cards:not(.tr-cards--sm) .tr-info-card:first-child {
+    grid-column: span 1;
+  }
+}

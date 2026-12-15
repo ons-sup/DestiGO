@@ -5,50 +5,57 @@
     titleAccent="Saved Places"
     lead="Your saved Spanish destinations, ready for your next adventure."
     [image]="heroImage"
+    variant="editorial"
+    imageAlt="Toledo at sunset seen from the Parador"
+    ctaText="Find more places"
+    ctaRoute="/spain/destinations"
   />
 
-  <div class="tr-body">
-    @if (favoriteDestinations().length > 0) {
+  <div class="tr-body" appRevealOnScroll>
+    @if (favoriteItems().length > 0) {
       <div class="tr-fav__header">
         <h2>
-          {{ favoriteDestinations().length }} Saved Destination{{
-            favoriteDestinations().length !== 1 ? 's' : ''
-          }}
+          {{ favoriteItems().length }} Saved Item{{ favoriteItems().length !== 1 ? 's' : '' }}
         </h2>
       </div>
 
-      <div class="tr-grid">
-        @for (destination of favoriteDestinations(); track destination.id) {
-          <article class="tr-card">
-            <a [routerLink]="['/spain/destinations', destination.id]" class="tr-card__img-wrap">
-              <app-spain-safe-image
-                [src]="destination.image"
-                [alt]="destination.name"
-                [title]="destination.name"
-                loading="lazy"
-              />
-            </a>
-            <div class="tr-card__body">
-              <h3>
-                <a [routerLink]="['/spain/destinations', destination.id]">{{ destination.name }}</a>
-              </h3>
-              <p class="tr-card__tagline">{{ destination.tagline }}</p>
-              <p class="tr-card__desc">{{ destination.description }}</p>
-              <div class="tr-card__actions">
-                <app-favorite-button
-                  [destinationId]="destination.id"
-                  ariaLabel="Remove from favorites"
-                  size="small"
-                  (toggled)="removeFavorite(destination.id)"
-                />
-                <a class="tr-card__cta" [routerLink]="['/spain/destinations', destination.id]"
-                  >View destination →</a
-                >
-              </div>
-            </div>
-          </article>
-        }
-      </div>
+      @for (group of favoriteGroups(); track group.type) {
+        <section class="tr-group" [attr.aria-labelledby]="'favorite-group-' + group.type">
+          <h3 [id]="'favorite-group-' + group.type">
+            {{ group.type }}s <span>{{ group.items.length }}</span>
+          </h3>
+          <div class="tr-grid">
+            @for (item of group.items; track item.type + '-' + item.id) {
+              <article class="tr-card reveal-item">
+                <a [routerLink]="item.route" class="tr-card__img-wrap">
+                  <app-spain-safe-image
+                    [src]="item.image"
+                    [alt]="item.title"
+                    [title]="item.title"
+                    loading="lazy"
+                  />
+                  <span class="tr-card__type">{{ item.type }}</span>
+                </a>
+                <div class="tr-card__body">
+                  <h3>
+                    <a [routerLink]="item.route">{{ item.title }}</a>
+                  </h3>
+                  <p class="tr-card__desc">{{ item.description }}</p>
+                  <div class="tr-card__actions">
+                    <app-favorite-button
+                      [destinationId]="item.id"
+                      ariaLabel="Remove from favorites"
+                      size="small"
+                      (toggled)="removeFavorite(item.id)"
+                    />
+                    <a class="tr-card__cta" [routerLink]="item.route">View details →</a>
+                  </div>
+                </div>
+              </article>
+            }
+          </div>
+        </section>
+      }
     } @else {
       <div class="tr-empty">
         <h2>No Favorites Yet</h2>

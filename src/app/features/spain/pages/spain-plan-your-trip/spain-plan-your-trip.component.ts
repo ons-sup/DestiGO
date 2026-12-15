@@ -1,9 +1,12 @@
 import { Component, PLATFORM_ID, afterNextRender, computed, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
 import { SPAIN_DATA } from '../../data/spain.data';
+import { SPAIN_PAGE_HEROES } from '../../data/spain-page-heroes';
 import { PageHeroComponent } from '../../components/page-hero/page-hero.component';
 import { RevealOnScrollDirective } from '../../../../shared/directives/reveal-on-scroll.directive';
+import { SpainTripPlanService } from '../../services/spain-trip-plan.service';
 
 interface TripPlan {
   destinations: string[];
@@ -44,15 +47,47 @@ const MEALS_BY_INTEREST: Record<string, string> = {
 @Component({
   selector: 'app-spain-plan-your-trip',
   standalone: true,
-  imports: [FormsModule, PageHeroComponent, RevealOnScrollDirective],
+  imports: [FormsModule, RouterLink, PageHeroComponent, RevealOnScrollDirective],
   templateUrl: './spain-plan-your-trip.component.html',
   styleUrl: './spain-plan-your-trip.component.css',
 })
 export class SpainPlanYourTripComponent {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly isBrowser = isPlatformBrowser(this.platformId);
+  private readonly tripPlan = inject(SpainTripPlanService);
 
   readonly destinations = SPAIN_DATA.destinations;
+
+  readonly savedDestinations = this.tripPlan.destinations;
+  readonly savedExperiences = this.tripPlan.experiences;
+  readonly savedCount = this.tripPlan.totalCount;
+  readonly isSavedEmpty = computed(() => this.savedCount() === 0);
+  readonly confirmClear = signal(false);
+  readonly savedFeedback = signal('');
+
+  removeSavedDestination(id: string): void {
+    this.tripPlan.removeDestination(id);
+    this.savedFeedback.set('Destination removed from your saved items.');
+  }
+
+  removeSavedExperience(id: string): void {
+    this.tripPlan.removeExperience(id);
+    this.savedFeedback.set('Experience removed from your saved items.');
+  }
+
+  requestClearSaved(): void {
+    this.confirmClear.set(true);
+  }
+
+  cancelClearSaved(): void {
+    this.confirmClear.set(false);
+  }
+
+  clearSaved(): void {
+    this.tripPlan.clear();
+    this.confirmClear.set(false);
+    this.savedFeedback.set('All saved items were cleared.');
+  }
   readonly interests = ['Art & Culture', 'Food & Wine', 'History', 'Nature', 'Coast'];
   readonly days = signal(5);
   readonly selectedDestinations = signal<string[]>([...DEFAULT_DESTINATIONS]);
@@ -60,7 +95,7 @@ export class SpainPlanYourTripComponent {
   readonly itinerary = signal<ItineraryDay[]>([]);
   readonly daysError = signal(false);
 
-  readonly heroImage = this.destinations[0]?.image ?? '';
+  readonly heroImage = SPAIN_PAGE_HEROES.planner;
 
   constructor() {
     afterNextRender(() => this.restorePlan());

@@ -51,6 +51,20 @@ export const SPAIN_ROUTES: Routes = [
           ),
       },
       {
+        path: 'discover',
+        loadComponent: () =>
+          import('./pages/spain-discoveries/spain-discoveries.component').then(
+            (m) => m.SpainDiscoveriesComponent,
+          ),
+      },
+      {
+        path: 'discover/:id',
+        loadComponent: () =>
+          import('./pages/spain-discovery-detail/spain-discovery-detail.component').then(
+            (m) => m.SpainDiscoveryDetailComponent,
+          ),
+      },
+      {
         path: 'photo-credits',
         loadComponent: () =>
           import('./pages/spain-photo-credits/spain-photo-credits.component').then(

@@ -1,0 +1,118 @@
+<section class="disc">
+  <app-spain-page-hero
+    eyebrow="DISCOVER SPAIN"
+    title="Food, art and "
+    titleAccent="local life"
+    lead="Dishes, landmarks and neighbourhood traditions collected from across the Spain portal."
+    [image]="heroImage"
+    variant="inspiring"
+    imageAlt="Mediterranean coast of the Costa Brava"
+  />
+
+  <div class="disc-body" appRevealOnScroll>
+    <header class="disc-head">
+      <div>
+        <h2>Discover Spain beyond the postcard</h2>
+        <p>
+          Open any card for a dedicated page with context, photographs and the destinations where
+          it belongs.
+        </p>
+      </div>
+      <div class="disc-filters" role="group" aria-label="Filter discoveries">
+        @for (category of categories; track category.value) {
+          <button
+            type="button"
+            [class.active]="selectedCategory() === category.value"
+            [attr.aria-pressed]="selectedCategory() === category.value"
+            (click)="selectCategory(category.value)"
+          >
+            {{ category.label }}
+          </button>
+        }
+      </div>
+    </header>
+
+    @if (featured) {
+      <a class="disc-feature reveal-item" [routerLink]="['/spain/discover', featured.id]">
+        <app-spain-safe-image
+          class="disc-feature__image"
+          [src]="featured.heroImage"
+          [alt]="featured.title"
+          loading="eager"
+        />
+        <div class="disc-feature__body">
+          <span class="disc-feature__eyebrow">
+            Featured · {{ categoryLabel(featured.category) }}
+          </span>
+          <h2>{{ featured.title }}</h2>
+          <p>{{ featured.description }}</p>
+          <span class="disc-feature__cta">Open the guide <span aria-hidden="true">→</span></span>
+        </div>
+      </a>
+    }
+
+    <div class="disc-controls">
+      <label for="disc-search">Search</label>
+      <input
+        id="disc-search"
+        type="search"
+        placeholder="Search dishes, landmarks, neighbourhoods…"
+        [value]="searchQuery()"
+        (input)="setSearch($any($event.target).value)"
+      />
+
+      <label for="disc-sort">Sort by</label>
+      <select id="disc-sort" [value]="sortOption()" (change)="setSort($any($event.target).value)">
+        @for (option of sortOptions; track option.value) {
+          <option [value]="option.value">{{ option.label }}</option>
+        }
+      </select>
+
+      <output class="disc-count" aria-live="polite">
+        {{ filteredDiscoveries().length }} of {{ discoveries.length }}
+      </output>
+
+      @if (hasActiveFilters()) {
+        <button type="button" class="disc-reset" (click)="resetFilters()">Reset</button>
+      }
+    </div>
+
+    @if (filteredDiscoveries().length === 0) {
+      <div class="disc-empty">
+        <h2>Nothing found</h2>
+        <p>Try another search or category.</p>
+        <button type="button" class="disc-reset" (click)="resetFilters()">Clear filters</button>
+      </div>
+    } @else {
+      <div class="disc-grid">
+        @for (discovery of filteredDiscoveries(); track discovery.id; let i = $index) {
+          <article class="disc-card reveal-item" [style.--item-delay]="i * 40 + 'ms'">
+            <a
+              class="disc-card__media"
+              [routerLink]="['/spain/discover', discovery.id]"
+              [attr.aria-label]="'Open ' + discovery.title"
+            >
+              <app-spain-safe-image
+                class="disc-card__image"
+                [src]="discovery.heroImage"
+                [alt]="discovery.title"
+                [title]="discovery.title"
+                loading="lazy"
+              />
+              <span class="disc-card__badge">{{ categoryLabel(discovery.category) }}</span>
+            </a>
+            <div class="disc-card__body">
+              <h3>
+                <a [routerLink]="['/spain/discover', discovery.id]">{{ discovery.title }}</a>
+              </h3>
+              <p>{{ discovery.description }}</p>
+              <a class="disc-card__cta" [routerLink]="['/spain/discover', discovery.id]">
+                Read more <span aria-hidden="true">→</span>
+              </a>
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </div>
+</section>

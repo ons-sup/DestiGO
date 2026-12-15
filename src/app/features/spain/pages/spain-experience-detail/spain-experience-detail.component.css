@@ -1,7 +1,7 @@
 .exp-detail {
-  max-width: 1100px;
+  max-width: 1280px;
   margin: 0 auto;
-  padding: 2rem 1.5rem 4rem;
+  padding: 2rem clamp(1.5rem, 3vw, 3rem) 4rem;
   color: #1a1a1a;
 }
 
@@ -384,3 +384,153 @@
     transform: none !important;
   }
 }
+
+.exp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 1.5rem 1rem;
+}
+
+.exp-share:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.exp-facts__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+  margin: 0;
+}
+
+.exp-facts__grid div {
+  padding: 1rem;
+  border: 1px solid #e7e2da;
+  border-radius: 1rem;
+  background: #fffaf5;
+}
+
+.exp-facts__grid dt {
+  margin-bottom: 0.3rem;
+  color: #6b7280;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.exp-facts__grid dd {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.exp-destinations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+
+.exp-destination {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.35rem 1rem 0.35rem 0.35rem;
+  border: 1px solid #e7e2da;
+  border-radius: 999px;
+  background: #fff;
+  color: #1f2937;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.2s;
+}
+
+.exp-destination:hover {
+  border-color: #c41e3a;
+}
+
+.exp-destination__img {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.exp-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+  border-top: 1px solid #e7e2da;
+}
+
+.exp-nav__link {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  flex: 1;
+  padding: 1rem 1.2rem;
+  border: 1px solid #e7e2da;
+  border-radius: 1rem;
+  background: #fff;
+  color: #1f2937;
+  text-decoration: none;
+  transition:
+    border-color 0.2s,
+    background-color 0.2s;
+}
+
+.exp-nav__link:hover {
+  border-color: #c41e3a;
+  background: #fffaf5;
+}
+
+.exp-nav__link--next {
+  text-align: right;
+  margin-left: auto;
+}
+
+.exp-nav__label {
+  color: #6b7280;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.exp-nav__link strong {
+  font-family: var(--font-primary);
+  font-size: 0.95rem;
+}
+
+@media (max-width: 600px) {
+  .exp-actions {
+    padding-inline: 1rem;
+  }
+
+  .exp-nav {
+    flex-direction: column;
+    padding-inline: 1rem;
+  }
+
+  .exp-nav__link--next {
+    text-align: left;
+    margin-left: 0;
+  }
+}
+
+.exp-sections{display:flex;flex-direction:column}
+.exp-detail--food .highlights-section{order:-2}
+.exp-detail--food .wine-section{order:-1}
+.exp-detail--coast .where-to-try-section{order:-1}
+.exp-detail--art .highlights-section{order:-1}
+.exp-detail--mountains .exp-facts{order:-2}
+.exp-detail--mountains .highlights-section{order:-1}

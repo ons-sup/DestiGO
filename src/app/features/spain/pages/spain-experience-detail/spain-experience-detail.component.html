@@ -10,63 +10,144 @@
     <a class="exp-plan" [routerLink]="['/spain/experiences']">Browse all experiences →</a>
   </section>
 } @else {
-  <article class="exp-detail">
+  <article
+    class="exp-detail"
+    [class.exp-detail--food]="currentCategory() === 'food-wine'"
+    [class.exp-detail--art]="currentCategory() === 'art-culture'"
+    [class.exp-detail--coast]="currentCategory() === 'coast-beaches'"
+    [class.exp-detail--mountains]="currentCategory() === 'mountains-lakes'"
+  >
     <nav class="exp-breadcrumb" aria-label="Breadcrumb">
+      <a [routerLink]="['/spain']">Spain</a>
+      <span aria-hidden="true">/</span>
       <a [routerLink]="['/spain/experiences']">Experiences</a>
       <span aria-hidden="true">/</span>
-      <span aria-current="page">{{ experience()?.title ?? detail()?.title }}</span>
+      <span aria-current="page">{{ currentTitle() }}</span>
     </nav>
 
     <a class="exp-back" routerLink="/spain/experiences">← Back to experiences</a>
-    <button
-      class="exp-share"
-      (click)="share()"
-      [attr.aria-label]="'Share ' + (experience()?.title ?? detail()?.title)"
-      [title]="'Share ' + (experience()?.title ?? detail()?.title)"
-    >
-      <span class="exp-share-icon">↗</span>
-      <span class="exp-share-label">Share</span>
-    </button>
 
+    <div class="exp-actions">
+      <app-favorite-button
+        [destinationId]="currentId()"
+        [ariaLabel]="'Add ' + currentTitle() + ' to favorites'"
+        size="large"
+      />
+      <button
+        class="exp-share"
+        type="button"
+        (click)="share()"
+        [attr.aria-label]="'Share ' + currentTitle()"
+        [title]="'Share ' + currentTitle()"
+      >
+        <span class="exp-share-icon">↗</span>
+        <span class="exp-share-label">Share</span>
+      </button>
+      <button
+        class="exp-share"
+        type="button"
+        (click)="addToTrip()"
+        [disabled]="isExperienceInTrip()"
+        [attr.aria-label]="
+          isExperienceInTrip()
+            ? currentTitle() + ' is already in my trip'
+            : 'Add ' + currentTitle() + ' to my trip'
+        "
+      >
+        <span class="exp-share-icon">{{ isExperienceInTrip() ? '✓' : '+' }}</span>
+        <span class="exp-share-label">
+          {{ isExperienceInTrip() ? 'Added to My Trip' : 'Add to My Trip' }}
+        </span>
+      </button>
+      <a class="exp-share" routerLink="/spain/plan-your-trip">
+        <span class="exp-share-icon">🗺</span>
+        <span class="exp-share-label">View My Trip Plan</span>
+      </a>
+    </div>
+
+    @if (tripAdded()) {
+      <div class="share-copied" role="status">
+        <span class="share-copied-icon">✓</span>
+        <span class="share-copied-text">{{ currentTitle() }} was added to your trip plan.</span>
+      </div>
+    }
     @if (shareCopied()) {
-      <div class="share-copied">
+      <div class="share-copied" role="status">
         <span class="share-copied-icon">✓</span>
         <span class="share-copied-text">Link copied!</span>
       </div>
     }
     @if (shareError()) {
-      <div class="share-error">
-        {{ shareError() }}
-      </div>
+      <div class="share-error" role="alert">{{ shareError() }}</div>
     }
 
-    @if (experience(); as exp) {
-      <header class="exp-hero">
-        <app-spain-safe-image
-          class="exp-hero__img"
-          [src]="exp.imageUrl"
-          [alt]="exp.title"
-          [title]="exp.title"
-          loading="eager"
-          fetchpriority="high"
-        />
-        <div class="exp-hero__overlay"></div>
-        <div class="exp-hero__content">
-          <p class="exp-eyebrow">{{ labelFor(exp.category) }}</p>
-          <h1>{{ exp.title }}</h1>
-          <p class="exp-lead">{{ exp.description }}</p>
-        </div>
-      </header>
+    <header class="exp-hero">
+      <app-spain-safe-image
+        class="exp-hero__img"
+        [src]="currentImage()"
+        [alt]="currentTitle()"
+        [title]="currentTitle()"
+        loading="eager"
+        fetchpriority="high"
+      />
+      <div class="exp-hero__overlay"></div>
+      <div class="exp-hero__content">
+        <p class="exp-eyebrow">{{ labelFor(currentCategory()) }}</p>
+        <h1>{{ currentTitle() }}</h1>
+        <p class="exp-lead">{{ currentDescription() }}</p>
+      </div>
+    </header>
 
-      <section class="exp-section" aria-labelledby="where-heading">
-        <h2 id="where-heading">Where to try</h2>
+    <div class="exp-sections">
+    <section class="exp-section exp-facts" appRevealOnScroll aria-labelledby="facts-heading">
+      <h2 id="facts-heading">Practical information</h2>
+      <dl class="exp-facts__grid">
+        <div>
+          <dt>Category</dt>
+          <dd>{{ labelFor(currentCategory()) }}</dd>
+        </div>
+        @if (relatedDestinations().length) {
+          <div>
+            <dt>Location</dt>
+            <dd>{{ relatedDestinations()[0].name }} · {{ relatedDestinations()[0].region }}</dd>
+          </div>
+        }
+        @if (bestTime()) {
+          <div>
+            <dt>Best time</dt>
+            <dd>{{ bestTime() }}</dd>
+          </div>
+        }
+      </dl>
+    </section>
+
+    <section class="exp-section" appRevealOnScroll aria-labelledby="where-heading">
+      <h2 id="where-heading">Where to try</h2>
+      @if (detail(); as det) {
+        <ul class="exp-where">
+          @for (item of det.whereToTry; track item.destinationId) {
+            <li>
+              <a [routerLink]="['/spain/destinations', item.destinationId]"
+                ><strong>{{ item.destinationName }}</strong></a
+              >
+              — {{ item.note }}
+            </li>
+          }
+        </ul>
+      } @else if (experience(); as exp) {
         <p class="exp-lead-text">
           Explore {{ exp.relatedDestination }} in Spain.
-          <a [routerLink]="['/spain/destinations', exp.relatedDestination.toLowerCase().replace(' ', '-')]">{{ exp.relatedDestination }}</a>
+          @if (relatedDestinations().length) {
+            <a [routerLink]="['/spain/destinations', relatedDestinations()[0].id]">
+              {{ exp.relatedDestination }}
+            </a>
+          }
         </p>
-      </section>
+      }
+    </section>
 
-      <section class="exp-section" aria-labelledby="cat-heading">
+    @if (experience(); as exp) {
+      <section class="exp-section" appRevealOnScroll aria-labelledby="cat-heading">
         <h2 id="cat-heading">More in {{ labelFor(exp.category) }}</h2>
         <a class="exp-cat-link" [routerLink]="['/spain/experiences', exp.category]"
           >See the full {{ labelFor(exp.category) }} guide →</a
@@ -74,22 +155,22 @@
       </section>
 
       @if (relatedExperiences().length) {
-        <section class="exp-section" aria-labelledby="related-heading">
+        <section class="exp-section" appRevealOnScroll aria-labelledby="related-heading">
           <h2 id="related-heading">Similar experiences</h2>
           <div class="exp-related">
-            @for (exp of relatedExperiences(); track exp.id) {
+            @for (related of relatedExperiences(); track related.id) {
               <article class="exp-related-card">
                 <app-spain-safe-image
                   class="exp-related-card__image"
-                  [src]="exp.imageUrl"
-                  [alt]="exp.title"
+                  [src]="related.imageUrl"
+                  [alt]="related.title"
                   loading="lazy"
                 />
-                <span class="exp-related-card__badge">{{ labelFor(exp.category) }}</span>
+                <span class="exp-related-card__badge">{{ labelFor(related.category) }}</span>
                 <div class="exp-related-card__body">
-                  <h3>{{ exp.title }}</h3>
-                  <p>{{ exp.description }}</p>
-                  <a class="exp-related-card__link" [routerLink]="['/spain/experiences', exp.id]">
+                  <h3>{{ related.title }}</h3>
+                  <p>{{ related.description }}</p>
+                  <a class="exp-related-card__link" [routerLink]="['/spain/experiences', related.id]">
                     Explore →
                   </a>
                 </div>
@@ -98,47 +179,25 @@
           </div>
         </section>
       }
-
-      <a class="exp-plan" [routerLink]="['/spain/plan-your-trip']">
-        Add to your trip plan
-        <span aria-hidden="true">→</span>
-      </a>
     }
 
     @if (detail(); as det) {
-      <header class="exp-hero">
-        <app-spain-safe-image
-          class="exp-hero__img"
-          [src]="det.heroImage"
-          [alt]="det.title"
-          [title]="det.title"
-          loading="eager"
-          fetchpriority="high"
-        />
-        <div class="exp-hero__overlay"></div>
-        <div class="exp-hero__content">
-          <p class="exp-eyebrow">{{ labelFor(det.category) }}</p>
-          <h1>{{ det.title }}</h1>
-          <p class="exp-lead">{{ det.description }}</p>
-        </div>
-      </header>
-
-      <section class="exp-section" aria-labelledby="highlights-heading">
+      <section class="exp-section" appRevealOnScroll aria-labelledby="highlights-heading">
         <h2 id="highlights-heading">Highlights</h2>
         <div class="exp-grid">
-          @for (h of det.highlights; track h.name) {
+          @for (highlight of det.highlights; track highlight.name) {
             <article class="exp-card">
               <app-spain-safe-image
                 class="exp-card__img"
-                [src]="h.image"
-                [alt]="h.name"
-                [title]="h.name"
+                [src]="highlight.image"
+                [alt]="highlight.name"
+                [title]="highlight.name"
                 loading="lazy"
               />
               <div class="exp-card__body">
-                <p class="exp-card__region">{{ h.region }}</p>
-                <h3>{{ h.name }}</h3>
-                <p>{{ h.description }}</p>
+                <p class="exp-card__region">{{ highlight.region }}</p>
+                <h3>{{ highlight.name }}</h3>
+                <p>{{ highlight.description }}</p>
               </div>
             </article>
           }
@@ -146,38 +205,80 @@
       </section>
 
       @if (det.wineSection; as wine) {
-        <section class="exp-section" aria-labelledby="wine-heading">
+        <section class="exp-section" appRevealOnScroll aria-labelledby="wine-heading">
           <h2 id="wine-heading">{{ wine.title }}</h2>
           <div class="exp-wine">
-            @for (w of wine.wines; track w.name) {
+            @for (item of wine.wines; track item.name) {
               <article class="exp-tip">
-                <h3>{{ w.name }}</h3>
-                <p class="exp-card__region">{{ w.region }}</p>
-                <p>{{ w.description }}</p>
+                <h3>{{ item.name }}</h3>
+                <p class="exp-card__region">{{ item.region }}</p>
+                <p>{{ item.description }}</p>
               </article>
             }
           </div>
         </section>
       }
-
-      <section class="exp-section" aria-labelledby="try-heading">
-        <h2 id="try-heading">Where to try</h2>
-        <ul class="exp-where">
-          @for (t of det.whereToTry; track t.destinationId) {
-            <li>
-              <a [routerLink]="['/spain/destinations', t.destinationId]"
-                ><strong>{{ t.destinationName }}</strong></a
-              >
-              — {{ t.note }}
-            </li>
-          }
-        </ul>
-      </section>
-
-      <a class="exp-plan" [routerLink]="['/spain/plan-your-trip']">
-        Add to your trip plan
-        <span aria-hidden="true">→</span>
-      </a>
     }
+
+    @if (relatedDiscoveries().length) {
+      <section class="exp-section" appRevealOnScroll aria-labelledby="discoveries-heading">
+        <h2 id="discoveries-heading">Related discoveries</h2>
+        <div class="exp-related">
+          @for (discovery of relatedDiscoveries(); track discovery.id) {
+            <article class="exp-related-card">
+              <a class="exp-related-card__media" [routerLink]="['/spain/discover', discovery.id]">
+                <app-spain-safe-image
+                  class="exp-related-card__image"
+                  [src]="discovery.heroImage"
+                  [alt]="discovery.title"
+                  loading="lazy"
+                />
+              </a>
+              <div class="exp-related-card__body">
+                <h3>
+                  <a [routerLink]="['/spain/discover', discovery.id]">{{ discovery.title }}</a>
+                </h3>
+                <p>{{ discovery.description }}</p>
+              </div>
+            </article>
+          }
+        </div>
+      </section>
+    }
+
+    @if (relatedDestinations().length) {
+      <section class="exp-section" appRevealOnScroll aria-labelledby="destinations-heading">
+        <h2 id="destinations-heading">Related destinations</h2>
+        <div class="exp-destinations">
+          @for (destination of relatedDestinations(); track destination.id) {
+            <a class="exp-destination" [routerLink]="['/spain/destinations', destination.id]">
+              <app-spain-safe-image
+                class="exp-destination__img"
+                [src]="destination.image"
+                [alt]="destination.name"
+                loading="lazy"
+              />
+              <span>{{ destination.name }} <span aria-hidden="true">→</span></span>
+            </a>
+          }
+        </div>
+      </section>
+    }
+
+    <nav class="exp-nav" aria-label="Previous and next experiences">
+      @if (previousEntry(); as previous) {
+        <a class="exp-nav__link exp-nav__link--prev" [routerLink]="['/spain/experiences', previous.id]">
+          <span class="exp-nav__label">Previous</span>
+          <strong>{{ previous.title }}</strong>
+        </a>
+      }
+      @if (nextEntry(); as next) {
+        <a class="exp-nav__link exp-nav__link--next" [routerLink]="['/spain/experiences', next.id]">
+          <span class="exp-nav__label">Next</span>
+          <strong>{{ next.title }}</strong>
+        </a>
+      }
+    </nav>
+    </div>
   </article>
 }

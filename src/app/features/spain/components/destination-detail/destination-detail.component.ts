@@ -3,6 +3,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
 import { FavoriteButtonComponent } from '../../../../shared/components/favorite-button/favorite-button.component';
+import { RevealOnScrollDirective } from '../../../../shared/directives/reveal-on-scroll.directive';
 import { SafeImageComponent } from '../safe-image/safe-image.component';
 import {
   getDestinationDetail,
@@ -14,16 +15,19 @@ import {
   getSpainExperienceCategoryLabel,
 } from '../../data/spain-experiences.data';
 import { SPAIN_DATA } from '../../data/spain.data';
+import { getSpainDestinationEditorial } from '../../data/spain-destination-editorials';
+import { SpainTripPlanService } from '../../services/spain-trip-plan.service';
 
 @Component({
   selector: 'app-destination-detail',
   standalone: true,
-  imports: [RouterLink, FavoriteButtonComponent, SafeImageComponent],
+  imports: [RouterLink, FavoriteButtonComponent, SafeImageComponent, RevealOnScrollDirective],
   templateUrl: './destination-detail.component.html',
   styleUrl: './destination-detail.component.css',
 })
 export class DestinationDetailComponent {
   private readonly route = inject(ActivatedRoute);
+  private readonly tripPlan = inject(SpainTripPlanService);
 
   private readonly id = toSignal(this.route.paramMap.pipe(map((p) => p.get('id') ?? '')), {
     initialValue: this.route.snapshot.paramMap.get('id') ?? '',
@@ -34,6 +38,8 @@ export class DestinationDetailComponent {
   readonly destinationData = computed(() => {
     return SPAIN_DATA.destinations.find((d) => d.id === this.id());
   });
+
+  readonly editorial = computed(() => getSpainDestinationEditorial(this.id()));
 
   readonly previousId = computed(() => {
     const dest = this.destination();
@@ -49,6 +55,16 @@ export class DestinationDetailComponent {
     const dest = this.destination();
     if (!dest) return [];
     return SPAIN_EXPERIENCES.filter((e) => e.relatedDestination === dest.name);
+  });
+
+  readonly relatedDestinations = computed(() => {
+    const current = this.destination();
+    if (!current) return [];
+    const region = this.destinationData()?.region;
+    const others = SPAIN_DATA.destinations.filter((destination) => destination.id !== current.id);
+    const sameRegion = others.filter((destination) => destination.region === region);
+    const elsewhere = others.filter((destination) => destination.region !== region);
+    return [...sameRegion, ...elsewhere].slice(0, 3);
   });
 
   readonly categoryLabel = getSpainExperienceCategoryLabel;
@@ -69,6 +85,25 @@ export class DestinationDetailComponent {
 
   readonly shareCopied = signal(false);
   readonly shareError = signal('');
+  readonly tripAdded = signal(false);
+
+  readonly isDestinationInTrip = computed(() => {
+    const destination = this.destination();
+    return destination ? this.tripPlan.isDestinationInTrip(destination.id) : false;
+  });
+
+  addToTrip(): void {
+    const destination = this.destination();
+    if (!destination || this.isDestinationInTrip()) return;
+    this.tripPlan.addDestination({
+      id: destination.id,
+      name: destination.name,
+      tagline: destination.tagline,
+      heroImage: destination.heroImage,
+    });
+    this.tripAdded.set(true);
+    setTimeout(() => this.tripAdded.set(false), 2000);
+  }
 
   async share(): Promise<void> {
     const data = this.shareData();

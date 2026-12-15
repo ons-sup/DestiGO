@@ -5,9 +5,99 @@
     titleAccent="trip to Spain"
     lead="Choose your destinations, duration, and interests to generate a suggested itinerary. Your plan is saved locally in this browser."
     [image]="heroImage"
+    variant="road"
+    imageAlt="Panorama of Ronda with the Puente Nuevo bridge"
+    ctaText="Explore destinations"
+    ctaRoute="/spain/destinations"
   />
 
   <div class="es-body" appRevealOnScroll>
+    <div class="es-saved" aria-labelledby="saved-heading">
+      <header class="es-saved__head">
+        <div>
+          <h2 id="saved-heading">Saved for your trip</h2>
+          <p>
+            {{ savedCount() }} saved {{ savedCount() === 1 ? 'item' : 'items' }} from destination
+            and experience pages.
+          </p>
+        </div>
+        @if (savedCount() > 0) {
+          <button type="button" class="es-btn es-btn--ghost" (click)="requestClearSaved()">
+            Clear all
+          </button>
+        }
+      </header>
+
+      @if (confirmClear()) {
+        <div class="es-confirm" role="alertdialog" aria-labelledby="clear-title">
+          <p id="clear-title">Remove all saved destinations and experiences?</p>
+          <div class="es-confirm__actions">
+            <button type="button" class="es-btn" (click)="clearSaved()">Yes, clear all</button>
+            <button type="button" class="es-btn es-btn--ghost" (click)="cancelClearSaved()">
+              Cancel
+            </button>
+          </div>
+        </div>
+      }
+
+      @if (savedFeedback()) {
+        <p class="es-feedback" role="status">{{ savedFeedback() }}</p>
+      }
+
+      @if (isSavedEmpty()) {
+        <div class="es-empty es-empty--saved">
+          <p>Nothing saved yet. Use “Add to My Trip” on a Spain destination or experience.</p>
+          <div class="es-actions">
+            <a class="es-btn" routerLink="/spain/destinations">Browse destinations</a>
+            <a class="es-btn es-btn--ghost" routerLink="/spain/experiences">Browse experiences</a>
+          </div>
+        </div>
+      } @else {
+        <div class="es-saved__grid">
+          @for (destination of savedDestinations(); track destination.id) {
+            <article class="es-saved-card">
+              <img [src]="destination.heroImage" [alt]="destination.name" loading="lazy" />
+              <div class="es-saved-card__body">
+                <span class="es-saved-card__type">Destination</span>
+                <h3>
+                  <a [routerLink]="['/spain/destinations', destination.id]">
+                    {{ destination.name }}
+                  </a>
+                </h3>
+                <p>{{ destination.tagline }}</p>
+                <div class="es-saved-card__actions">
+                  <a [routerLink]="['/spain/destinations', destination.id]">View →</a>
+                  <button type="button" (click)="removeSavedDestination(destination.id)">
+                    Remove
+                  </button>
+                </div>
+              </div>
+            </article>
+          }
+          @for (experience of savedExperiences(); track experience.id) {
+            <article class="es-saved-card">
+              <img [src]="experience.heroImage" [alt]="experience.title" loading="lazy" />
+              <div class="es-saved-card__body">
+                <span class="es-saved-card__type">Experience</span>
+                <h3>
+                  <a [routerLink]="['/spain/experiences', experience.id]">
+                    {{ experience.title }}
+                  </a>
+                </h3>
+                <p>{{ experience.description }}</p>
+                <div class="es-saved-card__actions">
+                  <a [routerLink]="['/spain/experiences', experience.id]">View →</a>
+                  <button type="button" (click)="removeSavedExperience(experience.id)">
+                    Remove
+                  </button>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </div>
+
     <div class="es-layout">
       <form class="es-form" (ngSubmit)="generate()" aria-label="Trip planner form">
         <label class="es-label" for="days">Trip duration (days)</label>

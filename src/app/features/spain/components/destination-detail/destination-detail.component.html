@@ -40,6 +40,26 @@
             <span class="detail__share-icon">↗</span>
             <span class="detail__share-label">Share</span>
           </button>
+          <button
+            type="button"
+            class="detail__share"
+            (click)="addToTrip()"
+            [disabled]="isDestinationInTrip()"
+            [attr.aria-label]="
+              isDestinationInTrip()
+                ? dest.name + ' is already in my trip'
+                : 'Add ' + dest.name + ' to my trip'
+            "
+          >
+            <span class="detail__share-icon">{{ isDestinationInTrip() ? '✓' : '+' }}</span>
+            <span class="detail__share-label">
+              {{ isDestinationInTrip() ? 'Added to My Trip' : 'Add to My Trip' }}
+            </span>
+          </button>
+          <a class="detail__share" routerLink="/spain/plan-your-trip">
+            <span class="detail__share-icon">🗺</span>
+            <span class="detail__share-label">View My Trip Plan</span>
+          </a>
         </div>
         <dl class="detail__facts">
           <div>
@@ -58,6 +78,12 @@
       </div>
     </header>
 
+    @if (tripAdded()) {
+      <div class="share-copied" role="status">
+        <span class="share-copied-icon">✓</span>
+        <span class="share-copied-text">{{ dest.name }} was added to your trip plan.</span>
+      </div>
+    }
     @if (shareCopied()) {
       <div class="share-copied">
         <span class="share-copied-icon">✓</span>
@@ -70,8 +96,53 @@
       </div>
     }
 
+    @if (editorial(); as ed) {
+      <section class="detail__highlights" appRevealOnScroll aria-labelledby="things-to-do-title">
+        <h2 id="things-to-do-title">Things to do in {{ dest.name }}</h2>
+        <ul>
+          @for (thing of ed.thingsToDo; track thing) {
+            <li>{{ thing }}</li>
+          }
+        </ul>
+      </section>
+
+      <section class="detail__section" appRevealOnScroll aria-labelledby="local-context-title">
+        <h2 id="local-context-title">Local context</h2>
+        <p>{{ ed.localContext }}</p>
+      </section>
+    }
+
+    @if (relatedDestinations().length) {
+      <section class="detail__section" appRevealOnScroll aria-labelledby="related-destinations-title">
+        <h2 id="related-destinations-title">More of Spain</h2>
+        <div class="detail__experiences">
+          @for (destination of relatedDestinations(); track destination.id) {
+            <article class="detail__experience">
+              <app-spain-safe-image
+                class="detail__experience-image"
+                [src]="destination.image"
+                [alt]="destination.name"
+                loading="lazy"
+              />
+              <div class="detail__experience-body">
+                <span class="detail__experience-category">{{ destination.region }}</span>
+                <h3>{{ destination.name }}</h3>
+                <p>{{ destination.tagline }}</p>
+                <a
+                  class="detail__experience-link"
+                  [routerLink]="['/spain/destinations', destination.id]"
+                >
+                  Explore destination →
+                </a>
+              </div>
+            </article>
+          }
+        </div>
+      </section>
+    }
+
     @if (relatedExperiences().length) {
-      <section class="detail__section" aria-labelledby="experiences-title">
+      <section class="detail__section" aria-labelledby="experiences-title" appRevealOnScroll>
         <h2 id="experiences-title">Experiences in {{ dest.name }}</h2>
         <div class="detail__experiences">
           @for (exp of relatedExperiences(); track exp.id) {
@@ -96,14 +167,14 @@
       </section>
     }
 
-    <section class="detail__body" aria-labelledby="about-heading">
+    <section class="detail__body" aria-labelledby="about-heading" appRevealOnScroll>
       <h2 id="about-heading">About</h2>
       @for (paragraph of dest.about; track $index) {
         <p>{{ paragraph }}</p>
       }
     </section>
 
-    <section class="detail__highlights" aria-labelledby="places-heading">
+    <section class="detail__highlights" aria-labelledby="places-heading" appRevealOnScroll>
       <h2 id="places-heading">Famous places to see</h2>
       <div class="detail__places">
         @for (place of dest.famousPlaces; track place.name) {
@@ -124,7 +195,7 @@
       </div>
     </section>
 
-    <section class="detail__highlights" aria-labelledby="food-heading">
+    <section class="detail__highlights" aria-labelledby="food-heading" appRevealOnScroll>
       <h2 id="food-heading">What to eat</h2>
       <div class="detail__places">
         @for (item of dest.food; track item.name) {
@@ -145,7 +216,7 @@
       </div>
     </section>
 
-    <section class="detail__highlights" aria-labelledby="neighborhoods-heading">
+    <section class="detail__highlights" aria-labelledby="neighborhoods-heading" appRevealOnScroll>
       <h2 id="neighborhoods-heading">Where to eat and stay</h2>
       <ul>
         @for (hood of dest.neighborhoods; track hood.name) {
@@ -156,7 +227,7 @@
       </ul>
     </section>
 
-    <section class="detail__info" aria-labelledby="tips-heading">
+    <section class="detail__info" aria-labelledby="tips-heading" appRevealOnScroll>
       <h2 id="tips-heading">Good to know</h2>
       <div class="detail__tips">
         <div class="detail__tip">

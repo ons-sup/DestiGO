@@ -14,6 +14,7 @@ import { SafeImageComponent } from '../safe-image/safe-image.component';
         [decorative]="true"
         loading="eager"
       />
+      <div class="hero__overlay" aria-hidden="true"></div>
       <div class="hero__content">
         <span class="hero__kicker">Spain</span>
         <h1 class="hero__title">{{ countryName() }}</h1>

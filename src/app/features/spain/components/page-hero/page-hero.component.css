@@ -103,3 +103,236 @@
     opacity: 1 !important;
   }
 }
+
+/* Immersive presentation, opt-in through the variant input. */
+.tr-hero--immersive {
+  min-height: clamp(520px, 72vh, 760px);
+  border-radius: 0 0 clamp(1rem, 2.5vw, 2rem) clamp(1rem, 2.5vw, 2rem);
+  isolation: isolate;
+}
+
+.tr-hero--immersive .tr-hero__bg {
+  animation: tr-hero-bg-in 900ms var(--ease-standard, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+
+:host ::ng-deep .tr-hero--immersive .tr-hero__bg img {
+  animation: tr-hero-kenburns 22s ease-out both;
+  transform-origin: center 58%;
+  transition: filter 400ms ease;
+}
+
+:host ::ng-deep .tr-hero--immersive:hover .tr-hero__bg img {
+  filter: brightness(1.06) saturate(1.05);
+}
+
+@keyframes tr-hero-bg-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes tr-hero-kenburns {
+  from {
+    transform: scale(1.02) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.13) translate3d(-1.4%, -1%, 0);
+  }
+}
+
+.tr-hero--immersive .tr-hero__overlay {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(16, 12, 8, 0.72) 0%,
+      rgba(16, 12, 8, 0.4) 46%,
+      rgba(16, 12, 8, 0.06) 76%
+    ),
+    linear-gradient(180deg, transparent 42%, rgba(16, 12, 8, 0.5) 100%);
+}
+
+.tr-hero--immersive .tr-hero__frame {
+  position: absolute;
+  inset: clamp(0.9rem, 2vw, 1.5rem);
+  z-index: 1;
+  border: 1px solid rgba(255, 250, 242, 0.3);
+  border-radius: clamp(0.8rem, 2vw, 1.4rem);
+  pointer-events: none;
+}
+
+.tr-hero--immersive .tr-hero__content {
+  padding-top: clamp(7rem, 13vw, 10rem);
+  padding-bottom: clamp(3rem, 6vw, 5rem);
+}
+
+.tr-hero--immersive .tr-hero__content > * {
+  opacity: 1;
+  transform: none;
+  animation: tr-hero-enter 720ms var(--ease-standard, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+
+.tr-hero--immersive .tr-hero__content > :nth-child(4) {
+  animation-delay: 0.46s;
+}
+
+@keyframes tr-hero-enter {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+}
+
+.tr-hero--immersive .tr-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: #f5d9a0;
+  letter-spacing: 0.2em;
+}
+
+.tr-hero--immersive .tr-eyebrow::before {
+  content: '';
+  width: 2.2rem;
+  height: 1px;
+  background: currentColor;
+}
+
+.tr-hero--immersive .tr-title {
+  max-width: 20ch;
+  font-size: clamp(2.4rem, 5.6vw, 4.4rem);
+  text-wrap: balance;
+  text-shadow: 0 2px 30px rgba(0, 0, 0, 0.35);
+}
+
+.tr-hero--immersive .tr-accent {
+  color: #f5d9a0;
+}
+
+.tr-hero--immersive .tr-lead {
+  max-width: 38rem;
+  font-size: 1.05rem;
+}
+
+.tr-hero__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+  padding: 0.8rem 1.35rem;
+  border-radius: 999px;
+  background: #f7ead0;
+  color: #1a1a1a;
+  font: 700 0.9rem/1 var(--font-sans);
+  text-decoration: none;
+  transition:
+    transform 200ms ease,
+    background-color 200ms ease,
+    gap 200ms ease;
+}
+
+.tr-hero__cta:hover {
+  transform: translateY(-2px);
+  gap: 0.8rem;
+  background: #fff;
+}
+
+.tr-hero__cta:focus-visible {
+  outline: 2px solid #f5d9a0;
+  outline-offset: 3px;
+}
+
+:host ::ng-deep .tr-hero--coast .tr-hero__bg img {
+  object-position: center 58%;
+}
+
+:host ::ng-deep .tr-hero--road .tr-hero__bg img {
+  object-position: center 48%;
+  animation-duration: 19s;
+  transform-origin: center 45%;
+}
+
+:host ::ng-deep .tr-hero--editorial .tr-hero__bg img {
+  object-position: center 62%;
+  animation-duration: 26s;
+  transform-origin: center 65%;
+}
+
+.tr-hero--coast .tr-hero__frame {
+  border-color: rgba(166, 220, 255, 0.35);
+}
+
+.tr-hero--road .tr-hero__frame {
+  border-color: rgba(245, 217, 160, 0.4);
+}
+
+.tr-hero--editorial .tr-hero__frame {
+  border-color: rgba(255, 196, 160, 0.4);
+}
+
+:host ::ng-deep .tr-hero--inspiring .tr-hero__bg img {
+  object-position: center 52%;
+  animation-duration: 21s;
+  transform-origin: center 50%;
+}
+
+:host ::ng-deep .tr-hero--heritage .tr-hero__bg img {
+  object-position: center 56%;
+  animation-duration: 28s;
+  transform-origin: center 62%;
+}
+
+.tr-hero--inspiring .tr-hero__frame {
+  border-color: rgba(232, 184, 109, 0.42);
+}
+
+.tr-hero--heritage .tr-hero__frame {
+  border-color: rgba(214, 226, 208, 0.42);
+}
+
+@media (max-width: 600px) {
+  .tr-hero--immersive {
+    min-height: 68vh;
+    border-radius: 0 0 1rem 1rem;
+  }
+
+  .tr-hero--immersive .tr-hero__content {
+    padding-top: 6.5rem;
+    padding-bottom: 2.5rem;
+  }
+
+  .tr-hero--immersive .tr-hero__overlay {
+    background: linear-gradient(
+      180deg,
+      rgba(16, 12, 8, 0.25) 0%,
+      rgba(16, 12, 8, 0.5) 45%,
+      rgba(16, 12, 8, 0.82) 100%
+    );
+  }
+
+  .tr-hero--immersive .tr-title {
+    font-size: clamp(2rem, 9vw, 2.8rem);
+  }
+
+  .tr-hero--immersive .tr-hero__frame {
+    inset: 0.7rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tr-hero--immersive .tr-hero__bg,
+  :host ::ng-deep .tr-hero--immersive .tr-hero__bg img,
+  .tr-hero--immersive .tr-hero__content > * {
+    animation: none !important;
+  }
+
+  :host ::ng-deep .tr-hero--immersive .tr-hero__bg img {
+    transform: none !important;
+  }
+
+  .tr-hero__cta {
+    transition: none;
+  }
+}

@@ -41,6 +41,12 @@ export class SpainHomeComponent {
   readonly countryImage = '/images/spain/hero.webp';
   readonly introduction = SPAIN_DATA.introduction;
   readonly destinations: Destination[] = SPAIN_DATA.destinations;
+  readonly regions = [...new Set(this.destinations.map((destination) => destination.region))]
+    .sort()
+    .map((region) => ({
+      name: region,
+      destinations: this.destinations.filter((destination) => destination.region === region),
+    }));
   readonly introImage = SPAIN_DATA.image;
 
   readonly placesToVisit: string[] = [
